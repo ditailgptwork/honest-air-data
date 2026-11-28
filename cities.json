@@ -701,5 +701,284 @@
   "cc": "AU",
   "tz": "Australia/Sydney",
   "wx": "metno"
+ },
+ {
+  "id": "abuja",
+  "name": "Abuja",
+  "lat": 9.06,
+  "lon": 7.49,
+  "cc": "NG",
+  "tz": "Africa/Lagos",
+  "wx": "metno"
+ },
+ {
+  "id": "kano",
+  "name": "Kano",
+  "lat": 12.0,
+  "lon": 8.52,
+  "cc": "NG",
+  "tz": "Africa/Lagos",
+  "wx": "metno"
+ },
+ {
+  "id": "cape-town",
+  "name": "Cape Town",
+  "lat": -33.92,
+  "lon": 18.42,
+  "cc": "ZA",
+  "tz": "Africa/Johannesburg",
+  "wx": "metno"
+ },
+ {
+  "id": "addis-ababa",
+  "name": "Addis Ababa",
+  "lat": 9.03,
+  "lon": 38.74,
+  "cc": "ET",
+  "tz": "Africa/Addis_Ababa",
+  "wx": "metno"
+ },
+ {
+  "id": "kinshasa",
+  "name": "Kinshasa",
+  "lat": -4.33,
+  "lon": 15.31,
+  "cc": "CD",
+  "tz": "Africa/Kinshasa",
+  "wx": "metno"
+ },
+ {
+  "id": "dar-es-salaam",
+  "name": "Dar es Salaam",
+  "lat": -6.79,
+  "lon": 39.21,
+  "cc": "TZ",
+  "tz": "Africa/Dar_es_Salaam",
+  "wx": "metno"
+ },
+ {
+  "id": "kampala",
+  "name": "Kampala",
+  "lat": 0.35,
+  "lon": 32.58,
+  "cc": "UG",
+  "tz": "Africa/Kampala",
+  "wx": "metno"
+ },
+ {
+  "id": "kigali",
+  "name": "Kigali",
+  "lat": -1.95,
+  "lon": 30.06,
+  "cc": "RW",
+  "tz": "Africa/Kigali",
+  "wx": "metno"
+ },
+ {
+  "id": "accra",
+  "name": "Accra",
+  "lat": 5.6,
+  "lon": -0.19,
+  "cc": "GH",
+  "tz": "Africa/Accra",
+  "wx": "metno"
+ },
+ {
+  "id": "abidjan",
+  "name": "Abidjan",
+  "lat": 5.36,
+  "lon": -4.01,
+  "cc": "CI",
+  "tz": "Africa/Abidjan",
+  "wx": "metno"
+ },
+ {
+  "id": "dakar",
+  "name": "Dakar",
+  "lat": 14.72,
+  "lon": -17.47,
+  "cc": "SN",
+  "tz": "Africa/Dakar",
+  "wx": "metno"
+ },
+ {
+  "id": "bamako",
+  "name": "Bamako",
+  "lat": 12.64,
+  "lon": -8.0,
+  "cc": "ML",
+  "tz": "Africa/Bamako",
+  "wx": "metno"
+ },
+ {
+  "id": "ouagadougou",
+  "name": "Ouagadougou",
+  "lat": 12.37,
+  "lon": -1.52,
+  "cc": "BF",
+  "tz": "Africa/Ouagadougou",
+  "wx": "metno"
+ },
+ {
+  "id": "niamey",
+  "name": "Niamey",
+  "lat": 13.51,
+  "lon": 2.11,
+  "cc": "NE",
+  "tz": "Africa/Niamey",
+  "wx": "metno"
+ },
+ {
+  "id": "ndjamena",
+  "name": "N'Djamena",
+  "lat": 12.13,
+  "lon": 15.06,
+  "cc": "TD",
+  "tz": "Africa/Ndjamena",
+  "wx": "metno"
+ },
+ {
+  "id": "douala",
+  "name": "Douala",
+  "lat": 4.05,
+  "lon": 9.77,
+  "cc": "CM",
+  "tz": "Africa/Douala",
+  "wx": "metno"
+ },
+ {
+  "id": "luanda",
+  "name": "Luanda",
+  "lat": -8.84,
+  "lon": 13.23,
+  "cc": "AO",
+  "tz": "Africa/Luanda",
+  "wx": "metno"
+ },
+ {
+  "id": "lusaka",
+  "name": "Lusaka",
+  "lat": -15.39,
+  "lon": 28.32,
+  "cc": "ZM",
+  "tz": "Africa/Lusaka",
+  "wx": "metno"
+ },
+ {
+  "id": "harare",
+  "name": "Harare",
+  "lat": -17.83,
+  "lon": 31.05,
+  "cc": "ZW",
+  "tz": "Africa/Harare",
+  "wx": "metno"
+ },
+ {
+  "id": "maputo",
+  "name": "Maputo",
+  "lat": -25.97,
+  "lon": 32.57,
+  "cc": "MZ",
+  "tz": "Africa/Maputo",
+  "wx": "metno"
+ },
+ {
+  "id": "antananarivo",
+  "name": "Antananarivo",
+  "lat": -18.88,
+  "lon": 47.51,
+  "cc": "MG",
+  "tz": "Indian/Antananarivo",
+  "wx": "metno"
+ },
+ {
+  "id": "casablanca",
+  "name": "Casablanca",
+  "lat": 33.57,
+  "lon": -7.59,
+  "cc": "MA",
+  "tz": "Africa/Casablanca",
+  "wx": "metno"
+ },
+ {
+  "id": "algiers",
+  "name": "Algiers",
+  "lat": 36.75,
+  "lon": 3.06,
+  "cc": "DZ",
+  "tz": "Africa/Algiers",
+  "wx": "metno"
+ },
+ {
+  "id": "tunis",
+  "name": "Tunis",
+  "lat": 36.81,
+  "lon": 10.18,
+  "cc": "TN",
+  "tz": "Africa/Tunis",
+  "wx": "metno"
+ },
+ {
+  "id": "lyon",
+  "name": "Lyon",
+  "lat": 45.76,
+  "lon": 4.84,
+  "cc": "FR",
+  "tz": "Europe/Paris",
+  "wx": "metno"
+ },
+ {
+  "id": "marseille",
+  "name": "Marseille",
+  "lat": 43.3,
+  "lon": 5.37,
+  "cc": "FR",
+  "tz": "Europe/Paris",
+  "wx": "metno"
+ },
+ {
+  "id": "amman",
+  "name": "Amman",
+  "lat": 31.95,
+  "lon": 35.93,
+  "cc": "JO",
+  "tz": "Asia/Amman",
+  "wx": "metno"
+ },
+ {
+  "id": "beirut",
+  "name": "Beirut",
+  "lat": 33.89,
+  "lon": 35.5,
+  "cc": "LB",
+  "tz": "Asia/Beirut",
+  "wx": "metno"
+ },
+ {
+  "id": "baghdad",
+  "name": "Baghdad",
+  "lat": 33.31,
+  "lon": 44.37,
+  "cc": "IQ",
+  "tz": "Asia/Baghdad",
+  "wx": "metno"
+ },
+ {
+  "id": "kabul",
+  "name": "Kabul",
+  "lat": 34.53,
+  "lon": 69.17,
+  "cc": "AF",
+  "tz": "Asia/Kabul",
+  "wx": "metno"
+ },
+ {
+  "id": "kyiv",
+  "name": "Kyiv",
+  "lat": 50.45,
+  "lon": 30.52,
+  "cc": "UA",
+  "tz": "Europe/Kyiv",
+  "wx": "metno"
  }
 ]

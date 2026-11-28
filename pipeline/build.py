@@ -268,9 +268,14 @@ def main():
                             notes.append(f"ledger {c['id']}: {clean(e)[:120]}")
             elif calib_ok:
                 pending.append((c, model))
+        now_only = None
         if "forecast" in limits:
+            if model and pol.get("model_now") and model.get("pm25"):
+                # 0.7 (policy model_now): this hour's raw model value stands in when no station reads (labelled as
+                # the model in the app); the outlook itself is never published here
+                now_only = {"pm25": model["pm25"][:1], "pm10": (model.get("pm10") or [None])[:1], "t0": model["t0"]}
             model = None  # forecasts need a local licence here (policy.json); show readings only
-        air = choose_air(model, obs)
+        air = choose_air(model or now_only, obs)
         if ak and air and air.get("src") == "station" and is_airkorea(air.get("provider")):
             n_kr += official(air, ak.get(air.get("station")), now)
         if air and air.get("src") == "fit":
