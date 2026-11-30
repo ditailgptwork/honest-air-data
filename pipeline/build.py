@@ -304,7 +304,7 @@ def main():
             notes.append(f"wx {c['id']} {c['wx']} failed{alt}: {clean(e)[:120]}")
         if wx is None and "weather" not in limits and not pol.get("wx_only"):
             try:
-                wx = sources.metno_weather(c["lat"], c["lon"])
+                wx = sources.metno_weather(c["lat"], c["lon"], c.get("tz"))
                 time.sleep(0.2)
             except Exception as e:  # noqa: BLE001
                 errors.append(f"wx {c['id']}: {clean(e)}")

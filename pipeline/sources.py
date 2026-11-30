@@ -211,7 +211,7 @@ def _reading(lj, loc, sensors, d, now, max_age_h, fresh_h):
 
 
 # ---------------------------------------------------------------- MET Norway
-def metno_weather(lat, lon):
+def metno_weather(lat, lon, tz=None):
     j = get_json("https://api.met.no/weatherapi/locationforecast/2.0/complete",
                  {"lat": round(lat, 4), "lon": round(lon, 4)})
     now = utcnow()
@@ -243,7 +243,42 @@ def metno_weather(lat, lon):
         "pop": None if vmax(pops) is None else int(round(vmax(pops))),
         "uvmax_clear": r1(vmax(uv)),
         "rain_mm": r1(sum(x for x in rain if x)), "rain_h": sum(1 for x in rain if x and x >= 0.1),
+        "days": metno_days(j["properties"]["timeseries"], tz),
     }
+
+
+def metno_days(ts, tz, n=3):
+    """0.7.1: today, tomorrow and the day after by the city's clock: min/max (and feels-like), the largest chance of
+    rain and the rain total, as MET Norway gives them. Used by the app for 'umbrella? what to wear?'."""
+    try:
+        from zoneinfo import ZoneInfo
+        zone = ZoneInfo(tz) if tz else dt.timezone.utc
+    except Exception:  # noqa: BLE001
+        zone = dt.timezone.utc
+    by = {}
+    for t in ts:
+        d = parse_iso(t["time"]).astimezone(zone).date().isoformat()
+        by.setdefault(d, []).append(t)
+    today = utcnow().astimezone(zone).date()
+    out = []
+    for k in range(n):
+        d = (today + dt.timedelta(days=k)).isoformat()
+        rows = by.get(d) or []
+        if not rows:
+            continue
+        det = lambda t, x: t["data"]["instant"]["details"].get(x)  # noqa: E731
+        temps = [det(t, "air_temperature") for t in rows]
+        feels = [apparent_temp(det(t, "air_temperature"), det(t, "relative_humidity"), det(t, "wind_speed")) for t in rows]
+        nxt = lambda t: t["data"].get("next_1_hours") or t["data"].get("next_6_hours") or {}  # noqa: E731
+        pops = [(nxt(t).get("details") or {}).get("probability_of_precipitation") for t in rows]
+        rain = [((t["data"].get("next_1_hours") or {}).get("details") or {}).get("precipitation_amount") for t in rows]
+        if not any(x is not None for x in rain):
+            rain = [((t["data"].get("next_6_hours") or {}).get("details") or {}).get("precipitation_amount") for t in rows[::6]]
+        mid = min(rows, key=lambda t: abs(parse_iso(t["time"]).astimezone(zone).hour - 13))
+        out.append({"d": d, "tmax": r1(vmax(temps)), "tmin": r1(vmin(temps)), "fmax": r1(vmax(feels)), "fmin": r1(vmin(feels)),
+                    "pop": None if vmax(pops) is None else int(round(vmax(pops))),
+                    "rain_mm": r1(sum(x for x in rain if x)), "wmo": wmo_from_met((nxt(mid).get("summary") or {}).get("symbol_code"))})
+    return out
 
 
 # ---------------------------------------------------------------- KMA (Korea)
@@ -316,7 +351,37 @@ def kma_weather(lat, lon, key):
         "fmax": r1(vmax(feels)), "fmin": r1(vmin(feels)),
         "pop": None if vmax(pops) is None else int(vmax(pops)),
         "grid": [nx, ny],
+        "days": kma_days(fc, kst, num),
     }
+
+
+def kma_days(fc, kst, num, n=3):
+    """0.7.1: today and the next two days of the KMA village forecast as issued (TMN/TMX when given, else the hourly
+    TMP range; the largest POP; PCP summed when it is a number; SKY/PTY around 13 h)."""
+    out = []
+    for k in range(n):
+        day = (kst + dt.timedelta(days=k)).strftime("%Y%m%d")
+        ks = [x for x in sorted(fc) if x.startswith(day)]
+        if not ks:
+            continue
+        temps = [num(fc[x].get("TMP")) for x in ks]
+        feels = [apparent_temp(num(fc[x].get("TMP")), num(fc[x].get("REH")), num(fc[x].get("WSD"))) for x in ks]
+        pops = [num(fc[x].get("POP")) for x in ks]
+        tmx = next((num(fc[x]["TMX"]) for x in ks if fc[x].get("TMX") not in (None, "", "-")), None)
+        tmn = next((num(fc[x]["TMN"]) for x in ks if fc[x].get("TMN") not in (None, "", "-")), None)
+        mm = 0.0
+        for x in ks:
+            v = str(fc[x].get("PCP") or "")
+            m = re.match(r"([0-9.]+)", v.replace("~", " ").strip())
+            if m and "없음" not in v:
+                mm += float(m.group(1))
+        mid = min(ks, key=lambda x: abs(int(x[8:10]) - 13))
+        out.append({"d": f"{day[:4]}-{day[4:6]}-{day[6:]}",
+                    "tmax": r1(tmx if tmx is not None else vmax(temps)), "tmin": r1(tmn if tmn is not None else vmin(temps)),
+                    "fmax": r1(vmax(feels)), "fmin": r1(vmin(feels)),
+                    "pop": None if vmax(pops) is None else int(vmax(pops)), "rain_mm": r1(mm),
+                    "wmo": wmo_from_kma(fc[mid].get("SKY"), fc[mid].get("PTY"))})
+    return out
 
 
 # ---------------------------------------------------------------- JMA (Japan)
