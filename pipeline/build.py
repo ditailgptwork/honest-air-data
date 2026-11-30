@@ -219,6 +219,13 @@ def main():
             notes.append(f"airkorea: {len(ak)} stations, {sum(1 for v in ak.values() if 'grade' in v)} with 1-hour grades")
         except Exception as e:  # noqa: BLE001
             notes.append(f"airkorea: {clean(e)[:160]} (OpenAQ copy only, no grades this run)")
+    akfc = {}  # 0.7.1: AirKorea's PM forecast as issued, by forecast region
+    if kr_key and any(c["cc"] == "KR" for c in cities):
+        try:
+            akfc = sources.airkorea_forecast(kr_key, now)
+            notes.append(f"airkorea forecast: {len(akfc)} regions, {sorted({d for r in akfc.values() for d in r})}")
+        except Exception as e:  # noqa: BLE001
+            notes.append(f"airkorea forecast: {clean(e)[:160]} (no air forecast in the day strip this run)")
     n_kr = 0
     n_cross = {}  # 0.6.5: cities by number of cross-check sources
     by_cc = {}
@@ -228,6 +235,9 @@ def main():
         limits = [k for k in ("forecast", "weather", "quakes") if pol.get(k) is False]
         if limits:
             rec["limits"] = limits
+        fc = akfc.get(sources.KR_FC_REGION.get(c["id"], "")) if c["cc"] == "KR" else None
+        if fc:
+            rec["kr_fc"] = [{"d": d, **fc[d]} for d in sorted(fc)][:3]  # 0.7.1: today on, grades as issued
         model = cams.series_from(cache, c["id"], now, hours=30)  # 30 h: the app shows 24 from the hour it opens
         if model and pol.get("uv") is False:
             model.pop("uv", None)  # no own UV outlook here (policy.json)

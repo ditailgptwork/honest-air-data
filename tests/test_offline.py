@@ -250,4 +250,39 @@ msg = clean("Max retries exceeded with url: /x?serviceKey=abc%2Bdef%2Fghi%3D%3D&
 assert "abc" not in msg and "pageNo=1" in msg, msg
 assert "SERVICE_KEY" in clean("SERVICE_KEY_IS_NOT_REGISTERED_ERROR")
 
+# 0.7.1: AirKorea's PM forecast as issued: the latest issue per date, today on, its own grade words only
+import json as _json  # noqa: E402
+
+
+def _fake_fc(url, params=None, **kw):
+    if params.get("searchDate") == "2026-11-30":
+        items = [{"informCode": "PM10", "informData": "2026-12-01", "dataTime": "2026-11-30 23시 발표",
+                  "informGrade": "서울 : 보통,충북 : 나쁨,제주 : 좋음"},
+                 {"informCode": "PM25", "informData": "2026-12-01", "dataTime": "2026-11-30 23시 발표",
+                  "informGrade": "서울 : 나쁨,충북 : 좋음"},
+                 {"informCode": "PM25", "informData": "2026-11-30", "dataTime": "2026-11-30 17시 발표",
+                  "informGrade": "서울 : 나쁨"}]
+    else:
+        items = [{"informCode": "PM25", "informData": "2026-12-01", "dataTime": "2026-12-01 05시 발표",
+                  "informGrade": "서울 : 좋음,충북 : 매우나쁨,경기북부 : 보통"},
+                 {"informCode": "O3", "informData": "2026-12-01", "dataTime": "2026-12-01 05시 발표",
+                  "informGrade": "서울 : 좋음"},
+                 {"informCode": "PM10", "informData": "2026-12-02", "dataTime": "2026-12-01 05시 발표",
+                  "informGrade": "서울 : 예보없음,충북 : 보통"}]
+    return _json.dumps({"response": {"header": {"resultCode": "00"}, "body": {"items": items}}}, ensure_ascii=False)
+
+
+sources.get_text = _fake_fc
+fc = sources.airkorea_forecast("k", dt.datetime(2026, 11, 30, 19, 30, tzinfo=dt.timezone.utc))  # 04:30 KST
+assert fc["서울"] == {"2026-12-01": {"pm10": 2, "pm25": 1}}, fc["서울"]  # 05 h beats 23 h; "예보없음" left out
+assert fc["충북"] == {"2026-12-01": {"pm10": 3, "pm25": 4}, "2026-12-02": {"pm10": 2}}, fc["충북"]
+assert fc["제주"] == {"2026-12-01": {"pm10": 1}} and fc["경기북부"] == {"2026-12-01": {"pm25": 2}}
+assert all(d >= "2026-12-01" for r in fc.values() for d in r)  # yesterday's own date is gone
+assert set(sources.KR_FC_REGION.values()) <= {"서울", "부산", "인천", "대구", "대전", "광주", "울산", "세종", "경기남부",
+                                               "경기북부", "충북", "충남", "전북", "전남", "경북", "경남", "영서", "영동", "제주"}
+assert sources.ak_issue("2026-12-01 17시 발표").astimezone(dt.timezone.utc).hour == 8 and sources.ak_issue("") is None
+cities_kr = [c["id"] for c in _json.loads(Path(__file__).resolve().parents[1].joinpath("cities.json").read_text(encoding="utf-8"))
+             if c["cc"] == "KR"]
+assert all(i in sources.KR_FC_REGION for i in cities_kr), [i for i in cities_kr if i not in sources.KR_FC_REGION]
+
 print("offline tests ok")

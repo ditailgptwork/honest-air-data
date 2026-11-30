@@ -508,3 +508,71 @@ def airkorea_now(key, tries=2):
             row["grade"] = grade
         out[name] = row
     return out
+
+
+# 0.7.1: the national PM forecast as issued (대기질 예보통보; the same service and key as the readings above). In the
+# app it is the air of today, tomorrow and the day after in Korea, with AirKorea's own grade words (no change).
+AK_FC = "https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getMinuDustFrcstDspth"
+AK_FC_WORDS = {"좋음": 1, "보통": 2, "나쁨": 3, "매우나쁨": 4}
+# the forecast's 19 regions (경기 and 강원 each split in two) for the Korean cities in cities.json
+KR_FC_REGION = {
+    "seoul": "서울", "busan": "부산", "incheon": "인천", "daegu": "대구", "daejeon": "대전", "gwangju": "광주",
+    "ulsan": "울산", "sejong": "세종", "suwon": "경기남부", "seongnam": "경기남부", "pyeongtaek": "경기남부",
+    "goyang": "경기북부", "uijeongbu": "경기북부", "cheongju": "충북", "chungju": "충북", "cheonan": "충남",
+    "jeonju": "전북", "gunsan": "전북", "changwon": "경남", "jinju": "경남", "pohang": "경북", "andong": "경북",
+    "chuncheon": "영서", "wonju": "영서", "gangneung": "영동", "mokpo": "전남", "yeosu": "전남", "jeju": "제주",
+}
+
+
+def ak_issue(s):
+    """'2026-12-01 05시 발표' -> that hour in KST (None if unreadable)."""
+    m = re.match(r"\s*(\d{4}-\d{2}-\d{2})\s+(\d{1,2})\s*시", str(s or ""))
+    if not m:
+        return None
+    return dt.datetime.strptime(m.group(1), "%Y-%m-%d").replace(tzinfo=KST) + dt.timedelta(hours=int(m.group(2)))
+
+
+def ak_grades(s):
+    """'서울 : 보통,제주 : 좋음,...' -> {region: 1-4}; a region with any other word is left out."""
+    out = {}
+    for part in str(s or "").split(","):
+        if ":" not in part:
+            continue
+        region, word = (x.strip() for x in part.split(":", 1))
+        g = AK_FC_WORDS.get(word.replace(" ", ""))
+        if region and g:
+            out[region] = g
+    return out
+
+
+def airkorea_forecast(key, now=None):
+    """{region: {date: {"pm10": 1-4, "pm25": 1-4}}} from the latest issue for each date, today on. Issued at 05, 11,
+    17 and 23 h KST; before 06 h yesterday's issues are read too (their 23 h issue covers today)."""
+    kst = (now or utcnow()).astimezone(KST)
+    today = kst.date().isoformat()
+    best = {}
+    for d in [kst.date()] + ([kst.date() - dt.timedelta(days=1)] if kst.hour < 6 else []):
+        text = get_text(AK_FC, {"serviceKey": key, "returnType": "json", "numOfRows": 100, "pageNo": 1,
+                                "searchDate": d.isoformat()}, timeout=KMA_TIMEOUT)
+        try:
+            j = json.loads(text)
+        except ValueError:
+            raise RuntimeError(f"AirKorea forecast: {_ak_error(text)}") from None
+        resp = j.get("response") or {}
+        head = resp.get("header") or {}
+        if str(head.get("resultCode", "00")) != "00":
+            raise RuntimeError(f"AirKorea forecast {head.get('resultCode')} {head.get('resultMsg')}")
+        for it in (resp.get("body") or {}).get("items") or []:
+            code = str(it.get("informCode") or "").strip().upper().replace(".", "")
+            day = str(it.get("informData") or "").strip()
+            issued = ak_issue(it.get("dataTime"))
+            grades = ak_grades(it.get("informGrade"))
+            if code not in ("PM10", "PM25") or not day or day < today or issued is None or not grades:
+                continue
+            if (day, code) not in best or issued > best[(day, code)][0]:
+                best[(day, code)] = (issued, grades)
+    out = {}
+    for (day, code), (_, grades) in sorted(best.items()):
+        for region, g in grades.items():
+            out.setdefault(region, {}).setdefault(day, {})[code.lower()] = g
+    return out
