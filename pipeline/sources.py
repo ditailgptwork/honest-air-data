@@ -244,7 +244,33 @@ def metno_weather(lat, lon, tz=None):
         "uvmax_clear": r1(vmax(uv)),
         "rain_mm": r1(sum(x for x in rain if x)), "rain_h": sum(1 for x in rain if x and x >= 0.1),
         "days": metno_days(j["properties"]["timeseries"], tz),
+        "hours": met_hours(rows),
     }
+
+
+def met_pcode(t):
+    """0.7.2: "0" dry, "1" rain, "2" snow for one MET Norway hour, by its own symbol and amount."""
+    n1 = t["data"].get("next_1_hours") or {}
+    sym = (n1.get("summary") or {}).get("symbol_code") or ""
+    mm = (n1.get("details") or {}).get("precipitation_amount")
+    if "snow" in sym:
+        return "2"
+    if any(w in sym for w in ("rain", "sleet", "thunder")) or (mm is not None and mm >= 0.1):
+        return "1"
+    return "0"
+
+
+def met_hours(rows):
+    """0.7.2: {"t0": the first hour (UTC), "p": one character an hour}, while the hours run on without a gap."""
+    if not rows:
+        return None
+    t0 = parse_iso(rows[0]["time"])
+    p = []
+    for i, t in enumerate(rows):
+        if parse_iso(t["time"]) != t0 + dt.timedelta(hours=i):
+            break
+        p.append(met_pcode(t))
+    return {"t0": iso(t0), "p": "".join(p)} if p else None
 
 
 def metno_days(ts, tz, n=3):
@@ -352,7 +378,29 @@ def kma_weather(lat, lon, key):
         "pop": None if vmax(pops) is None else int(vmax(pops)),
         "grid": [nx, ny],
         "days": kma_days(fc, kst, num),
+        "hours": kma_hours(fc, keys),
     }
+
+
+def kma_pcode(row):
+    """0.7.2: "0" dry, "1" rain, "2" snow by KMA's precipitation type as issued (PTY 1 rain, 2 rain/snow, 3 snow,
+    4 shower)."""
+    pty = str((row or {}).get("PTY") or "0").strip()
+    return "2" if pty == "3" else ("1" if pty in ("1", "2", "4") else "0")
+
+
+def kma_hours(fc, keys):
+    """0.7.2: the village forecast's next 24 hours as one character an hour from t0 (UTC); stops at a missing hour."""
+    if not keys:
+        return None
+    t0 = dt.datetime.strptime(keys[0], "%Y%m%d%H%M").replace(tzinfo=dt.timezone.utc) - dt.timedelta(hours=9)
+    p = []
+    for i in range(24):
+        k = (t0 + dt.timedelta(hours=9 + i)).strftime("%Y%m%d%H%M")
+        if k not in fc:
+            break
+        p.append(kma_pcode(fc[k]))
+    return {"t0": iso(t0), "p": "".join(p)} if p else None
 
 
 def kma_days(fc, kst, num, n=3):

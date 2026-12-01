@@ -285,4 +285,20 @@ cities_kr = [c["id"] for c in _json.loads(Path(__file__).resolve().parents[1].jo
              if c["cc"] == "KR"]
 assert all(i in sources.KR_FC_REGION for i in cities_kr), [i for i in cities_kr if i not in sources.KR_FC_REGION]
 
+# 0.7.2: rain or snow by the hour, one character each, from the source's own forecast
+def _met(h, sym, mm=None):
+    d = {"time": (dt.datetime(2026, 12, 1, 5, tzinfo=dt.timezone.utc) + dt.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+         "data": {"next_1_hours": {"summary": {"symbol_code": sym}, "details": {"precipitation_amount": mm}}}}
+    return d
+
+
+assert sources.met_pcode(_met(0, "lightsnowshowers_day")) == "2" and sources.met_pcode(_met(0, "rainandthunder")) == "1"
+assert sources.met_pcode(_met(0, "cloudy", 0.2)) == "1" and sources.met_pcode(_met(0, "partlycloudy_night", 0.0)) == "0"
+mh = sources.met_hours([_met(0, "cloudy"), _met(1, "lightrain"), _met(2, "heavysnow"), _met(4, "rain")])  # gap at 3
+assert mh == {"t0": "2026-12-01T05:00:00Z", "p": "012"}, mh
+assert sources.kma_pcode({"PTY": "3"}) == "2" and sources.kma_pcode({"PTY": "4"}) == "1" and sources.kma_pcode({}) == "0"
+fc_k = {"202612011400": {"PTY": "0"}, "202612011500": {"PTY": "1"}, "202612011600": {"PTY": "3"}}
+assert sources.kma_hours(fc_k, sorted(fc_k)) == {"t0": "2026-12-01T05:00:00Z", "p": "012"}  # 14 h KST = 05 h UTC
+assert sources.kma_hours({}, []) is None
+
 print("offline tests ok")
