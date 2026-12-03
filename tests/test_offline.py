@@ -301,4 +301,76 @@ fc_k = {"202612011400": {"PTY": "0"}, "202612011500": {"PTY": "1"}, "20261201160
 assert sources.kma_hours(fc_k, sorted(fc_k)) == {"t0": "2026-12-01T05:00:00Z", "p": "012"}  # 14 h KST = 05 h UTC
 assert sources.kma_hours({}, []) is None
 
+# forecast scoring (rainbook): the KMA's call for tomorrow 06-21 h, written once from 18 h, set beside ASOS
+from pipeline import rainbook  # noqa: E402
+from pipeline.common import parse_iso  # noqa: E402
+fc_c = {f"20261204{h:02d}00": {"PTY": "0", "POP": "20"} for h in range(24)}
+fc_c["202612041500"] = {"PTY": "1", "POP": "70"}
+kst_c = dt.datetime(2026, 12, 3, 18, 10)
+assert sources.kma_call(fc_c, kst_c) == {"d": "2026-12-04", "fc": 1, "pop": 70}
+fc_c["202612041500"] = {"PTY": "0", "POP": "30"}
+assert sources.kma_call(fc_c, kst_c) == {"d": "2026-12-04", "fc": 0, "pop": 30}
+del fc_c["202612040700"]
+assert sources.kma_call(fc_c, kst_c) is None  # an hour missing: no call
+bk = {}
+t17 = dt.datetime(2026, 12, 3, 8, 5, tzinfo=dt.timezone.utc)   # 17:05 KST
+t18 = dt.datetime(2026, 12, 3, 9, 5, tzinfo=dt.timezone.utc)   # 18:05 KST
+t19 = dt.datetime(2026, 12, 3, 10, 5, tzinfo=dt.timezone.utc)  # 19:05 KST
+call = {"d": "2026-12-04", "fc": 1, "pop": 70}
+assert not rainbook.snap(bk, "seoul", call, t17) and bk == {}
+assert rainbook.snap(bk, "seoul", call, t18)
+assert not rainbook.snap(bk, "seoul", {"d": "2026-12-04", "fc": 0, "pop": 10}, t19)  # the first call stays
+assert not rainbook.snap(bk, "seoul", {"d": "2026-12-05", "fc": 0, "pop": 10}, t19)  # not tomorrow: ignored
+assert bk["seoul"]["days"]["2026-12-04"]["fc"] == 1
+v0 = rainbook.verify(bk, "seoul", t19)
+assert v0["n"] == 0 and v0["next"] == {"d": "2026-12-04", "fc": 1, "pop": 70}, v0
+calls = []
+
+
+def fake(key, stn, d):
+    calls.append((stn, d))
+    return {"ob": 1, "mm": 2.5, "stn": "서울", "n": 16}
+
+
+bk["seongnam"] = {"days": {"2026-12-04": {"fc": 0, "pop": 20, "at": "x"}}}  # same station as Seoul
+t_next = dt.datetime(2026, 12, 5, 0, 30, tzinfo=dt.timezone.utc)  # 09:30 KST on the 5th
+rainbook.observe(bk, "k", t19, fetch=fake)
+assert calls == []  # the day is not over: no measurement yet
+note = rainbook.observe(bk, "k", t_next, fetch=fake)
+assert calls == [(108, "2026-12-04")] and bk["seoul"]["days"]["2026-12-04"]["ob"] == 1, (calls, note)
+assert bk["seongnam"]["days"]["2026-12-04"]["ob"] == 1  # one call per station and day
+v = rainbook.verify(bk, "seoul", t_next)
+assert v["n"] == 1 and v["said"] == 1 and v["came"] == 1 and v["last"]["d"] == "2026-12-04" and "next" not in v, v
+vs = rainbook.verify(bk, "seongnam", t_next)
+assert vs["said"] == 0 and vs["quiet"] == 1 and vs["dry"] == 0, vs
+
+
+def nodata(key, stn, d):
+    raise rainbook.NoData()
+
+
+bk2 = {"busan": {"days": {"2026-12-04": {"fc": 0, "pop": 10, "at": "x"}}}}
+rainbook.observe(bk2, "k", t_next, fetch=nodata)
+e2 = bk2["busan"]["days"]["2026-12-04"]
+assert e2["tries"] == 1 and e2.get("ob") is None and parse_iso(e2["next"]) > t_next
+calls.clear()
+rainbook.observe(bk2, "k", t_next + dt.timedelta(hours=1), fetch=fake)
+assert calls == []  # asked again only after RETRY_H
+rainbook.observe(bk2, "k", t_next + dt.timedelta(hours=4), fetch=fake)
+assert calls == [(159, "2026-12-04")] and "next" not in bk2["busan"]["days"]["2026-12-04"]
+ja = {"response": {"header": {"resultCode": "00", "resultMsg": "NORMAL_SERVICE"}, "body": {"items": {"item": [
+    {"tm": f"2026-12-04 {h:02d}", "stnId": "108", "stnNm": "서울", "rn": "0.5" if h == 15 else ""} for h in range(6, 22)]}}}}
+assert rainbook.parse_asos(ja) == {"ob": 1, "mm": 0.5, "stn": "서울", "n": 16}
+ja["response"]["body"]["items"]["item"][9]["rn"] = ""
+assert rainbook.parse_asos(ja)["ob"] == 0
+ja["response"]["header"]["resultCode"] = "03"
+try:
+    rainbook.parse_asos(ja)
+    raise AssertionError("NO_DATA should wait")
+except rainbook.NoData:
+    pass
+old = {"jeju": {"days": {"2026-10-01": {"fc": 1, "ob": 1}}}}
+assert rainbook.prune(old, t_next) == {}
+assert set(rainbook.STN) >= {"seoul", "cheongju", "jeju"} and len(rainbook.STN) == 28
+
 print("offline tests ok")

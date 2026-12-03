@@ -4,6 +4,7 @@ site/v1/index.json       cities and countries
 site/v1/c/{CC}.json      everything for the cities of one country
 site/v1/quakes.json      M4.5+ earthquakes, last 24 h
 site/v1/ledger.json      corrected forecasts and their verified errors (shadow mode, not read by the app)
+site/v1/rainbook.json    the KMA's call for tomorrow's daytime rain beside the KMA's measurement (forecast scoring)
 site/v1/status.json      what worked in this run (no keys, no personal data)
 
 The app downloads one country file and picks the nearest city on the phone,
@@ -16,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import bias, cams, ledger, sources
+from . import bias, cams, ledger, rainbook, sources
 from .common import clean, haversine_km, iso, parse_iso, utcnow
 
 SITE = Path("site/v1")
@@ -31,6 +32,7 @@ ATTR = {
     "eea": "European Environment Agency (latest data, not yet validated).",
     "MET Norway": "Based on data from MET Norway (CC BY 4.0, api.met.no).",
     "KMA": "자료: 기상청 단기예보 (공공누리 제1유형)",
+    "asos": "자료: 기상청 지상(종관, ASOS) 관측 (공공데이터포털 15057210)",
     "JMA": "出典：気象庁ホームページ（https://www.jma.go.jp/）を加工して作成",
     "usgs": "Source: U.S. Geological Survey (earthquake.usgs.gov)",
 }
@@ -203,6 +205,9 @@ def main():
     led, led_from = ledger.load()
     if led_from == "lost":
         errors.append("ledger: the published file and the cached copy were both unreadable; a new one starts")
+    rb, rb_from = rainbook.load()
+    if rb_from == "lost":
+        errors.append("rainbook: the published file and the cached copy were both unreadable; a new one starts")
     if os.environ.get("OPENAQ_API_KEY"):
         try:
             sources.load_licences(os.environ["OPENAQ_API_KEY"])
@@ -226,6 +231,11 @@ def main():
             notes.append(f"airkorea forecast: {len(akfc)} regions, {sorted({d for r in akfc.values() for d in r})}")
         except Exception as e:  # noqa: BLE001
             notes.append(f"airkorea forecast: {clean(e)[:160]} (no air forecast in the day strip this run)")
+    if kr_key:
+        try:
+            notes.append(rainbook.observe(rb, kr_key, now))  # forecast scoring: past days' measurements first
+        except Exception as e:  # noqa: BLE001
+            notes.append(f"rainbook: {clean(e)[:160]}")
     n_kr = 0
     n_cross = {}  # 0.6.5: cities by number of cross-check sources
     by_cc = {}
@@ -324,6 +334,17 @@ def main():
                 wx["uvmax"] = None
             else:
                 wx["uvmax"] = max(uv) if uv else (None if "forecast" in limits else wx.get("uvmax_clear"))
+        if wx is not None:
+            call = wx.pop("call", None)  # forecast scoring: written down once, from the 18 h run the day before
+            if c["cc"] == "KR":
+                try:
+                    if call:
+                        rainbook.snap(rb, c["id"], call, now)
+                    v = rainbook.verify(rb, c["id"], now)
+                    if v:
+                        wx["verify"] = v
+                except Exception as e:  # noqa: BLE001
+                    notes.append(f"rainbook {c['id']}: {clean(e)[:120]}")
         rec.update(air=air, model=model, wx=wx)
         by_cc.setdefault(c["cc"], []).append(rec)
 
@@ -362,6 +383,8 @@ def main():
                 providers.add(prov)
             if r["wx"]:
                 used.add(r["wx"]["src"])
+                if (r["wx"].get("verify") or {}).get("n"):
+                    used.add("asos")
         write(SITE / "c" / f"{cc}.json", {"v": 1, "generated": iso(now), "cc": cc,
                                           "attr": [ATTR[k] for k in ATTR if k in used]
                                           + [f"Station data: {p} via OpenAQ" for p in sorted(providers)],
@@ -378,6 +401,12 @@ def main():
     except Exception as e:  # noqa: BLE001
         errors.append(f"ledger: {clean(e)}")
     try:
+        rbook = rainbook.payload(rainbook.prune(rb, now), now)
+        write(SITE / "rainbook.json", rbook)
+        write(Path("cache") / "rainbook.json", rbook)  # travels in the Actions cache as a second copy
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"rainbook: {clean(e)}")
+    try:
         write(SITE / "quakes.json", {"v": 1, "generated": iso(now), "attr": [ATTR["usgs"]],
                                      "quakes": sources.usgs_quakes()[:60]})
     except Exception as e:  # noqa: BLE001
@@ -393,7 +422,7 @@ def main():
                                                      sorted(sources.HELD.items(), key=lambda kv: -kv[1])[:8]))
     write(SITE / "status.json", {"v": 1, "generated": iso(now), "cams_base": (cache or {}).get("base"),
                                  "cities": len(cities), "air": ok_air, "station": n_station, "fit": n_fit,
-                                 "weather": ok_wx, "fit_f": fits, "ledger": ledger.stats(led, led_from),
+                                 "weather": ok_wx, "fit_f": fits, "ledger": ledger.stats(led, led_from), "rainbook": rainbook.stats(rb, rb_from),
                                  "errors": errors[:40], "notes": notes[:60]})
     summary = (f"cities {len(cities)} | air {ok_air} (station {n_station}, fit {n_fit}) | weather {ok_wx} | "
                f"CAMS {(cache or {}).get('base')} | errors {len(errors)} | notes {len(notes)}")

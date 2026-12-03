@@ -379,6 +379,7 @@ def kma_weather(lat, lon, key):
         "grid": [nx, ny],
         "days": kma_days(fc, kst, num),
         "hours": kma_hours(fc, keys),
+        "call": kma_call(fc, kst),  # forecast scoring (rainbook.py); build.py takes it out before publishing
     }
 
 
@@ -430,6 +431,23 @@ def kma_days(fc, kst, num, n=3):
                     "pop": None if vmax(pops) is None else int(vmax(pops)), "rain_mm": r1(mm),
                     "wmo": wmo_from_kma(fc[mid].get("SKY"), fc[mid].get("PTY"))})
     return out
+
+
+def kma_call(fc, kst, h0=6, h1=21):
+    """Forecast scoring (rainbook.py): tomorrow's daytime call from the village forecast as issued - rain or snow (PTY
+    above 0) in any hour h0..h1 local is a 1. None unless every one of those hours is in the forecast."""
+    day = (kst + dt.timedelta(days=1)).strftime("%Y%m%d")
+    rows = [fc.get(f"{day}{h:02d}00") for h in range(h0, h1 + 1)]
+    if any(r is None for r in rows):
+        return None
+    pops = []
+    for r in rows:
+        try:
+            pops.append(int(float(r.get("POP"))))
+        except (TypeError, ValueError):
+            pass
+    return {"d": f"{day[:4]}-{day[4:6]}-{day[6:]}", "fc": 1 if any(kma_pcode(r) != "0" for r in rows) else 0,
+            "pop": max(pops) if pops else None}
 
 
 # ---------------------------------------------------------------- JMA (Japan)
