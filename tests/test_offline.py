@@ -373,4 +373,46 @@ old = {"jeju": {"days": {"2026-10-01": {"fc": 1, "ob": 1}}}}
 assert rainbook.prune(old, t_next) == {}
 assert set(rainbook.STN) >= {"seoul", "cheongju", "jeju"} and len(rainbook.STN) == 28
 
+# radiation near the plants (radiation.py): which cities, reading an undocumented answer, the area's own range
+from pipeline import radiation  # noqa: E402
+assert radiation.nearest({"cc": "KR", "lat": 35.18, "lon": 129.08})[0] == "KR"  # Busan -> Kori, about 24 km
+assert radiation.nearest({"cc": "KR", "lat": 35.54, "lon": 129.31})[0] in ("SU", "WS")  # Ulsan
+assert radiation.nearest({"cc": "KR", "lat": 37.57, "lon": 126.98}) is None  # Seoul
+assert radiation.nearest({"cc": "JP", "lat": 35.32, "lon": 129.29}) is None
+xml_u = ("<response><header><resultCode>00</resultCode><resultMsg>NORMAL SERVICE.</resultMsg></header><body><items>"
+         + "".join("<item><genName>KR</genName><expl>고리 감시소 %d</expl><value>%.3f</value><time>2026-12-04 09:%02d</time>"
+                   "<lat>35.3%d</lat><lon>129.2%d</lon><no>%d</no></item>" % (i, 0.09 + i * 0.01, i, i, i, i) for i in range(1, 6))
+         + "</items></body></response>")
+rows_u = radiation.items(xml_u)
+f_u = radiation.detect(rows_u)
+assert f_u == {"dose": "value", "unit": "uSv/h", "name": "expl", "time": "time"}, f_u
+s_u = radiation.summary(rows_u, f_u, dt.datetime(2026, 12, 4, 1, 0, tzinfo=dt.timezone.utc))
+assert s_u["usv"] == 0.12 and s_u["posts"] == 5 and s_u["at"] == "2026-12-04T00:05:00Z", s_u
+xml_n = ("<response><header><resultCode>00</resultCode></header><body><items>"
+         + "".join("<item><postNm>P%d</postNm><doseRate>%d</doseRate></item>" % (i, 95 + i) for i in range(5))
+         + "</items></body></response>")
+f_n = radiation.detect(radiation.items(xml_n))
+assert f_n["dose"] == "doseRate" and f_n["unit"] == "nSv/h", f_n
+assert radiation.summary(radiation.items(xml_n), f_n, dt.datetime(2026, 12, 4, tzinfo=dt.timezone.utc))["usv"] == 0.097
+assert radiation.detect([{"a": "1", "b": "2"}, {"a": "3", "b": "4"}]) is None  # nothing that reads as a dose
+try:
+    radiation.items("<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>30</returnReasonCode>"
+                    "<returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>")
+    raise AssertionError("a gateway error should raise")
+except RuntimeError:
+    pass
+book_r = {}
+now_r = dt.datetime(2026, 12, 4, 1, 0, tzinfo=dt.timezone.utc)
+cities_r = [{"id": "busan", "cc": "KR", "lat": 35.18, "lon": 129.08}, {"id": "seoul", "cc": "KR", "lat": 37.57, "lon": 126.98}]
+got_r, raw_r, note_r = radiation.refresh(book_r, "k", cities_r, now_r, fetcher=lambda k, c: rows_u)
+assert set(got_r) == {"KR"} and "KR" in raw_r and "5 posts" in note_r, (got_r, note_r)
+v_r = radiation.for_city(cities_r[0], got_r, book_r, now_r)
+assert v_r["plant"] == "고리" and v_r["plant_en"] == "Kori" and v_r["usv"] == 0.12 and "lo" not in v_r, v_r
+for d in (1, 2, 3):  # three days in our record -> the area's own range
+    book_r["KR"][(now_r - dt.timedelta(days=d)).strftime("%Y-%m-%dT%H")] = 0.10 + d / 100
+v_r = radiation.for_city(cities_r[0], got_r, book_r, now_r)
+assert v_r["lo"] == 0.11 and v_r["hi"] == 0.13, v_r
+assert radiation.for_city(cities_r[1], got_r, book_r, now_r) is None
+assert "KR" in radiation.prune(book_r, now_r) and radiation.prune({"KR": {"2026-10-01T00": 0.1}}, now_r) == {}
+
 print("offline tests ok")
