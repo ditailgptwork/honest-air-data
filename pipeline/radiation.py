@@ -1,11 +1,13 @@
 """Radiation around nuclear power plants: KHNP's real-time ambient dose (data.go.kr 15157701, licence: no restriction)
 for the cities within 30 km of a plant (today Busan and Ulsan).
 
-data.go.kr documents only the request (serviceKey, genName = KR 고리 / SU 새울 / WS 월성 / YK 한빛 / UJ 한울), not
-the answer's fields, so the answer is read generically: every <item> becomes a dict, and the dose is the one field
-that is a number in every item and sits where ambient gamma sits (0.01-5 uSv/h, or 10-5000 nSv/h, converted). The post
-name is the text field that differs between items. If the dose field cannot be decided, nothing is shown for the city;
-the first items still go to v1/radiation.json, so the field names can be pinned from a real answer.
+The portal's Swagger (read 2026-12-04) documents GET /getradiorate with serviceKey and genName (KR 고리 / SU 새울 /
+WS 월성 / YK 한빛 / UJ 한울) and an answer of header{resultCode, resultMsg} and body{items{item{expl, name, time,
+value}}, numOfRows, pageNo, totalCount}, where value is the dose in uSv/h and time the time of the reading. Those
+fields are read by name. If the answer comes in another shape, it is read generically as before: every <item> becomes
+a dict, and the dose is the one field that is a number in every item and sits where ambient gamma sits (0.01-5 uSv/h,
+or 10-5000 nSv/h, converted). If the dose cannot be decided, nothing is shown for the city; the first items still go
+to v1/radiation.json, so a real answer can be checked.
 
 The app gets the median of the posts, their number and time, and, once three days are in our own record, this area's
 own range over the last seven days (no national threshold is quoted, no alarm word, no forecast). The record (hourly
@@ -22,7 +24,8 @@ from pathlib import Path
 from .common import clean, get_json, get_text, haversine_km, iso
 
 BASE = "https://apis.data.go.kr/B552041/radiorate"
-PATHS = ("", "/getRadiorate", "/getRadioRate", "/radiorate")  # the operation path is not documented; the first that answers is kept
+PATHS = ("/getradiorate", "", "/getRadiorate", "/getRadioRate")  # documented first (Swagger 2026-12-04); what answers is kept
+PAGE = {"numOfRows": "100", "pageNo": "1"}  # the answer pages (numOfRows, pageNo); asked once with paging, once without
 URL = os.environ.get("RADBOOK_URL", "https://ditailgptwork.github.io/honest-air-data/v1/radbook.json")
 VERSION = 1
 KEEP_D = 14
@@ -36,7 +39,7 @@ PLANTS = {  # code: (Korean name, English name, lat, lon)
     "YK": ("한빛", "Hanbit", 35.4150, 126.4237),
     "UJ": ("한울", "Hanul", 37.0929, 129.3832),
 }
-DOSE_WORDS = ("dose", "rate", "val", "nsv", "usv", "sv", "radi", "data", "expl")
+DOSE_WORDS = ("dose", "rate", "val", "nsv", "usv", "sv", "radi", "data")  # 'expl' is a description (Swagger)
 TIME_RE = re.compile(r"\d{4}[-./]?\d{2}[-./]?\d{2}[ T]?\d{0,2}:?\d{0,2}")
 
 
@@ -86,11 +89,27 @@ def _num(v):
         return None
 
 
+def _num_loose(v):
+    """The first number in a field that may carry its unit ("0.105 uSv/h")."""
+    m = re.search(r"-?\d+(?:\.\d+)?", str(v or "").replace(",", ""))
+    return float(m.group()) if m else None
+
+
+def _unit(med):
+    return "uSv/h" if 0.01 <= med <= 5 else ("nSv/h" if 10 <= med <= 5000 else None)
+
+
 def detect(rows):
     """{"dose", "unit" ("uSv/h" | "nSv/h"), "name", "time"} or None when the dose field is not clear."""
     if not rows:
         return None
     keys = sorted(set().union(*rows))
+    if "value" in keys:  # the documented answer: value = uSv/h (a number in nSv/h range is converted, not trusted)
+        vals = [v for v in (_num_loose(r.get("value")) for r in rows) if v is not None]
+        unit = _unit(statistics.median(vals)) if vals and len(vals) * 2 >= len(rows) else None
+        if unit:
+            return {"dose": "value", "unit": unit, "name": "name" if "name" in keys else ("expl" if "expl" in keys else None),
+                    "time": "time" if "time" in keys else None}
     nums = {}
     for k in keys:
         vals = [_num(r.get(k)) for r in rows]
@@ -130,7 +149,7 @@ def _when(s, now):
 
 def summary(rows, f, now):
     """The plant area now: median of the posts in uSv/h, their number, the latest time."""
-    vals = [_num(r.get(f["dose"])) for r in rows]
+    vals = [_num_loose(r.get(f["dose"])) for r in rows]
     vals = [v / 1000.0 if f["unit"] == "nSv/h" else v for v in vals if v is not None]
     if not vals:
         return None
@@ -139,13 +158,17 @@ def summary(rows, f, now):
 
 
 def fetch(key, code, book_meta):
-    """The answer's items for one plant; tries the operation paths until one answers and remembers it."""
-    paths = [book_meta.get("path")] if book_meta.get("path") is not None else list(PATHS)
+    """The answer's items for one plant: the documented path with paging first; remembers what answered."""
+    if book_meta.get("path") is not None:
+        combos = [(book_meta["path"], bool(book_meta.get("paged", False)))]
+    else:
+        combos = [(p, pg) for p in PATHS for pg in (True, False)]
     last = None
-    for p in paths:
+    for p, pg in combos:
         try:
-            rows = items(get_text(BASE + p, {"serviceKey": key, "genName": code}, timeout=(6, 20)))
-            book_meta["path"] = p
+            params = {"serviceKey": key, "genName": code, **(PAGE if pg else {})}
+            rows = items(get_text(BASE + p, params, timeout=(6, 20)))
+            book_meta["path"], book_meta["paged"] = p, pg
             return rows
         except Exception as e:  # noqa: BLE001
             last = e

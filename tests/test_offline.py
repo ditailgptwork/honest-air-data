@@ -395,6 +395,31 @@ f_n = radiation.detect(radiation.items(xml_n))
 assert f_n["dose"] == "doseRate" and f_n["unit"] == "nSv/h", f_n
 assert radiation.summary(radiation.items(xml_n), f_n, dt.datetime(2026, 12, 4, tzinfo=dt.timezone.utc))["usv"] == 0.097
 assert radiation.detect([{"a": "1", "b": "2"}, {"a": "3", "b": "4"}]) is None  # nothing that reads as a dose
+# the documented answer (portal Swagger 2026-12-04): item expl, name, time, value (uSv/h); a dead post and a unit in the text
+rows_d = [{"expl": "환경방사선 감시기", "name": "고리 %d" % i, "time": "2026-12-04 10:5%d" % i, "value": v}
+          for i, v in enumerate(("0.101", "0.113 μSv/h", "", "0.098", "0.120"))]
+f_d = radiation.detect(rows_d)
+assert f_d == {"dose": "value", "unit": "uSv/h", "name": "name", "time": "time"}, f_d
+s_d = radiation.summary(rows_d, f_d, dt.datetime(2026, 12, 4, 3, 0, tzinfo=dt.timezone.utc))
+assert s_d["usv"] == 0.107 and s_d["posts"] == 4 and s_d["at"] == "2026-12-04T01:54:00Z", s_d
+assert radiation.detect([{"value": "104"}, {"value": "98"}])["unit"] == "nSv/h"  # a value in nSv/h is converted
+calls_r = []
+
+
+def fake_get_text(url, params, timeout=None):
+    calls_r.append((url.rsplit("/", 1)[-1], "numOfRows" in params))
+    if not url.endswith("/getradiorate"):
+        raise RuntimeError("HTTP 404")
+    return ("<response><header><resultCode>00</resultCode></header><body><items>"
+            "<item><expl>x</expl><name>A</name><time>2026-12-04 10:00</time><value>0.1</value></item>"
+            "</items></body></response>")
+
+
+real_get_text, radiation.get_text = radiation.get_text, fake_get_text
+meta_r = {}
+assert radiation.fetch("k", "KR", meta_r)[0]["value"] == "0.1" and meta_r == {"path": "/getradiorate", "paged": True}
+assert calls_r == [("getradiorate", True)], calls_r  # the documented path answers first, with paging
+radiation.get_text = real_get_text
 try:
     radiation.items("<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>30</returnReasonCode>"
                     "<returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>")
