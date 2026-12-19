@@ -58,6 +58,22 @@ KNOWN = {"korea air ministry of environment": ("KOGL Type 3 (data.go.kr 15073861
          "airkorea": ("KOGL Type 3 (data.go.kr 15073861)", "show")}
 
 
+# Station networks that the Play store description names with an official link (Not Fine 0.7.6, 2026-12-19).
+# Google Play's misleading-claims policy wants every source the app shows listed there; three rejections came
+# from sources the app could show but the description did not name. A station from any other network is not
+# used, so the app cannot show an unlisted source. Add a network here only together with its line in the store
+# description in all 29 languages (hazard_app/store/v076/nf_listing_0076_all.json).
+LISTED = ("airnow", "european environment agency", "eea", "korea air ministry of environment", "airkorea",
+          "ministry of the environment air pollutant wide area monitoring system", "epa ghana",
+          "london air quality network", "airgradient", "clarity", "palas")
+UNLISTED = {}  # provider -> locations skipped this run (for status notes)
+
+
+def listed(provider):
+    p = (provider or "").lower().strip()
+    return bool(p) and any(k in p for k in LISTED)
+
+
 def _known(loc):
     p = (_provider(loc) or "").lower()
     return next((v for k, v in KNOWN.items() if k in p), None)
@@ -141,6 +157,10 @@ def openaq_nearest(lat, lon, key, radius_m=25000, max_age_h=CALIB_H, fresh_h=FRE
             continue
         use = licence_use(loc)
         if use is None or (monitors_only and not loc.get("isMonitor")):
+            continue
+        if not listed(_provider(loc)):
+            name = _provider(loc) or "(none)"
+            UNLISTED[name] = UNLISTED.get(name, 0) + 1
             continue
         loc["_use"] = use
         c = loc.get("coordinates") or {}

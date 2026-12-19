@@ -100,7 +100,7 @@ def fake_get_json(url, params=None, headers=None, **kw):
     spec = fake_get_json.spec  # id -> (monitor, age_h, lat, pm25)
     if url.endswith("/locations"):
         return {"results": [{"id": i, "name": f"loc{i}", "isMonitor": mon,
-                             "provider": {"name": getattr(fake_get_json, "prov", {}).get(i, "X")},
+                             "provider": {"name": getattr(fake_get_json, "prov", {}).get(i, "AirNow")},
                              "licenses": [{"id": 2 if "Korea" in getattr(fake_get_json, "prov", {}).get(i, "") else 1,
                                            "name": "KOGL Type 3" if "Korea" in getattr(fake_get_json, "prov", {}).get(i, "")
                                            else "CC BY 4.0"}],
@@ -147,6 +147,18 @@ fake_get_json.prov = {1: "Korea Air Ministry of Environment", 2: "AirGradient"}
 fake_get_json.spec = {1: (True, 1, 37.57, 29.0), 2: (False, 1, 37.60, 12.0)}
 r = q()
 assert r["station"] == "loc1" and r["calib"]["station"] == "loc2" and r["calib"]["provider"] == "AirGradient", r
+# Only networks named in the store description are used (2026-12-19): an unlisted one is skipped, the next listed one wins.
+assert sources.listed("AirNow") and sources.listed("European Environment Agency") and sources.listed("EPA Ghana")
+assert not sources.listed("Hawanama") and not sources.listed("IQAir") and not sources.listed("") and not sources.listed(None)
+fake_get_json.prov = {1: "Hawanama", 2: "Clarity"}
+fake_get_json.spec = {1: (True, 1, 37.57, 20.0), 2: (False, 1, 37.60, 12.0)}
+sources.UNLISTED.clear()
+r = q()
+assert r["station"] == "loc2" and r["provider"] == "Clarity" and sources.UNLISTED.get("Hawanama") == 1, (r, sources.UNLISTED)
+fake_get_json.prov = {1: "Hawanama"}
+fake_get_json.spec = {1: (True, 1, 37.57, 20.0)}
+assert q() is None  # nothing listed nearby -> the model is used and the app says so
+fake_get_json.prov = {}
 # CAMS refresh: nothing to do when the run is current; fetch the same run again for new cities.
 import json  # noqa: E402
 import os  # noqa: E402

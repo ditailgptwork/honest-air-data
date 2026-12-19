@@ -445,6 +445,9 @@ def main():
                       "steady": (r["model"].get("steady_f") or {}).get("pm25"),
                       "by": (r["model"].get("fit_by") or {}).get("city") or (r["model"].get("fit_by") or {}).get("provider")}
             for recs in by_cc.values() for r in recs if r["model"] and r["model"].get("fit")}
+    if sources.UNLISTED:
+        notes.append("networks not in the store description, skipped: " + ", ".join(
+            f"{k} x{v}" for k, v in sorted(sources.UNLISTED.items(), key=lambda kv: -kv[1])[:8]))
     if sources.HELD:
         notes.append("licences held back: " + ", ".join(f"{k} x{v}" for k, v in
                                                      sorted(sources.HELD.items(), key=lambda kv: -kv[1])[:8]))
