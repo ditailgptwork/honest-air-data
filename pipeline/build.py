@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from . import bias, cams, ledger, radiation, rainbook, sources
-from .common import clean, haversine_km, iso, parse_iso, utcnow
+from .common import clean, get_json, haversine_km, iso, parse_iso, utcnow
 
 SITE = Path("site/v1")
 ATTR = {
@@ -40,6 +40,25 @@ ATTR = {
     "usgs": "Source: U.S. Geological Survey (earthquake.usgs.gov)",
 }
 POLICY = json.loads(Path("policy.json").read_text(encoding="utf-8")) if Path("policy.json").exists() else {}
+LIVE = os.environ.get("LIVE_URL", "https://ditailgptwork.github.io/honest-air-data/v1")
+WX_KEEP_H = 3  # a weather service that is down: its own last answer stands this long (observation time)
+
+
+def kept_weather(cc, city_id, src, now, memo, fetch=get_json):
+    """The KMA or the JMA did not answer this run: what it last said here, as published by the run before, while that
+    observation is at most WX_KEEP_H old. One read per country (memo). None = nothing recent enough."""
+    if cc not in memo:
+        try:
+            j = fetch(f"{LIVE}/c/{cc}.json", {"t": int(now.timestamp())}, tries=2, pause=1.0)
+            memo[cc] = {r["id"]: r.get("wx") for r in j.get("cities", [])}
+        except Exception:  # noqa: BLE001
+            memo[cc] = {}
+    wx = memo[cc].get(city_id)
+    if not wx or str(wx.get("src", "")).lower() != src or not wx.get("at"):
+        return None
+    if (now - parse_iso(wx["at"])).total_seconds() > WX_KEEP_H * 3600:
+        return None
+    return {k: v for k, v in wx.items() if k != "verify"}  # the score line is worked out again
 
 
 def ratios_at_reading(model, obs, cache, city_id):
@@ -218,6 +237,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             errors.append(f"openaq licences: {clean(e)} (no station is used this run)")
     down = {}  # weather service -> failures in a row during this run
+    kept, n_kept = {}, 0  # 2026-12-27: the last published weather of a country whose service is down
     donors, pending = [], []  # (city, model) fitted to an open station / waiting to borrow a fit
     oa_key = os.environ.get("OPENAQ_API_KEY")
     kr_key = os.environ.get("DATA_GO_KR_KEY")
@@ -331,8 +351,11 @@ def main():
             # Two failures in a row: the service is down for this run, so the other
             # cities go straight to MET Norway instead of waiting on timeouts.
             down[c["wx"]] = down.get(c["wx"], 0) + 1
-            alt = "" if pol.get("wx_only") else ", MET Norway instead"
+            alt = "" if pol.get("wx_only") else ", its last answer or MET Norway instead"
             notes.append(f"wx {c['id']} {c['wx']} failed{alt}: {clean(e)[:120]}")
+        if wx is None and c["wx"] in ("kma", "jma") and "weather" not in limits:
+            wx = kept_weather(c["cc"], c["id"], c["wx"], now, kept)
+            n_kept += wx is not None
         if wx is None and "weather" not in limits and not pol.get("wx_only"):
             try:
                 wx = sources.metno_weather(c["lat"], c["lon"], c.get("tz"))
@@ -367,6 +390,8 @@ def main():
         by_cc.setdefault(c["cc"], []).append(rec)
 
     borrow_fits(pending, donors, notes)
+    if n_kept:
+        notes.append(f"weather kept from the last run in {n_kept} cities (service down)")
     if ak:
         notes.append(f"airkorea grades on {n_kr} Korean cities")
     notes.append("cross-check: " + ", ".join(f"{n} sources in {v} cities" for n, v in sorted(n_cross.items())))

@@ -452,4 +452,34 @@ assert v_r["lo"] == 0.11 and v_r["hi"] == 0.13, v_r
 assert radiation.for_city(cities_r[1], got_r, book_r, now_r) is None
 assert "KR" in radiation.prune(book_r, now_r) and radiation.prune({"KR": {"2026-10-01T00": 0.1}}, now_r) == {}
 
+# A weather service that is down: its own last answer, while the observation is at most 3 h old.
+from pipeline.build import kept_weather  # noqa: E402
+
+now_w = dt.datetime(2026, 12, 27, 9, 0, tzinfo=dt.timezone.utc)
+live_w = {"cities": [
+    {"id": "seoul", "wx": {"src": "KMA", "at": "2026-12-27T07:00:00Z", "temp": 5.0, "verify": {"n": 12}}},
+    {"id": "busan", "wx": {"src": "KMA", "at": "2026-12-27T05:00:00Z", "temp": 9.0}},
+    {"id": "tokyo", "wx": {"src": "MET Norway", "at": "2026-12-27T08:00:00Z", "temp": 9.0}}, {"id": "jeju"}]}
+asked_w = []
+
+
+def fetch_w(url, params=None, **kw):
+    asked_w.append(url)
+    return live_w
+
+
+memo_w = {}
+assert kept_weather("KR", "seoul", "kma", now_w, memo_w, fetch_w) == {"src": "KMA", "at": "2026-12-27T07:00:00Z", "temp": 5.0}
+assert kept_weather("KR", "busan", "kma", now_w, memo_w, fetch_w) is None  # 4 h old
+assert kept_weather("KR", "jeju", "kma", now_w, memo_w, fetch_w) is None
+assert kept_weather("KR", "tokyo", "jma", now_w, memo_w, fetch_w) is None  # not that service's own answer
+assert len(asked_w) == 1 and asked_w[0].endswith("/c/KR.json"), asked_w
+
+
+def broken_w(url, params=None, **kw):
+    raise RuntimeError("down")
+
+
+assert kept_weather("JP", "tokyo", "jma", now_w, {}, broken_w) is None
+
 print("offline tests ok")
