@@ -27,6 +27,9 @@ LIVE2 = LIVE.rsplit("/", 1)[0] + "/v2"
 MET_STORE, KMA_STORE, JMA_STORE, BIAS_STORE = (Path("cache") / f"v2_{n}.json" for n in ("met", "kma", "jma", "bias"))
 MET_KEEP_H = 3.0
 KEEP_WX_H = 3.0
+FAR_KM = 40.0  # where only readings may be shown, a station up to this far is better than an empty screen (its distance is on it)
+# JMA writes two of its areas into the neighbouring office's file
+JMA_FILE = {"014030": "014100", "460040": "460100"}
 DET = ("air_temperature", "relative_humidity", "wind_speed", "ultraviolet_index_clear_sky")
 
 
@@ -147,7 +150,7 @@ def jma_all(places, now, notes, fetch=get_json, text=sources.get_text, pause=0.1
         try:
             _, office, area, code = min((haversine_km(p["lat"], p["lon"], q[3], q[4]), q[0], q[1], q[2]) for q in tab["points"])
             if office not in offices:
-                offices[office] = fetch(f"{sources.JMA}/forecast/data/forecast/{office}.json")
+                offices[office] = fetch(f"{sources.JMA}/forecast/data/forecast/{JMA_FILE.get(office, office)}.json")
                 time.sleep(pause)
             ts = offices[office][0]["timeSeries"]
             pickd = lambda k: next((a for a in ts[k]["areas"] if a["area"]["code"] == area), ts[k]["areas"][0])  # noqa: E731
@@ -185,7 +188,10 @@ def record(p, now, cache, S, wx, ak, akfc, hist, donors, pending, count):
     model = cams.series_from(cache, p["id"], now, hours=30)
     if model and pol.get("uv") is False:
         model.pop("uv", None)
-    obs = S.pick(p["lat"], p["lon"], monitors_only=bool(pol.get("monitors_only"))) if S else None
+    only = bool(pol.get("monitors_only"))
+    obs = S.pick(p["lat"], p["lon"], only) if S else None
+    if S and obs is None and "forecast" in limits and not pol.get("model_now"):
+        obs = S.pick(p["lat"], p["lon"], only, radius_km=FAR_KM)
     calib = obs.pop("calib", None) if obs else None
     if model and obs:
         calib_ok = pol.get("calib_fit", True)
@@ -372,6 +378,12 @@ def main():
               "weather": sum(1 for r in recs.values() if r.get("wx")), "count": count, "seconds": round(time.time() - t_start),
               "by_cc": by_cc, "notes": notes[:40]}
     write(SITE2 / "status.json", status)
+    if S and os.environ.get("V2_DEBUG"):  # test runs: how far the closest living station is, and who runs them
+        write(SITE2 / "near.json", {p["id"]: round(min((d for d, _ in S.near(p["lat"], p["lon"], 120.0)), default=999), 1) for p in places})
+        who = {}
+        for l in S.locs.values():
+            who[l["provider"]["name"]] = who.get(l["provider"]["name"], 0) + 1
+        write(SITE2 / "who.json", {"usable": who, "skipped": sources.UNLISTED, "held": sources.HELD, "all": S.census})
     print(json.dumps(status, ensure_ascii=False))
     if len(recs) < 0.9 * len(places):
         sys.exit("too few places")

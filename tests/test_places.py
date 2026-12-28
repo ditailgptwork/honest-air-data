@@ -78,7 +78,9 @@ ids = ["us1", "us2", "eg1", "sa1", "kr1", "jp1"]
 cache = {"base": iso(base), "times": [iso(base + h * H) for h in range(49)], "cities": {i: {"pm25": [20.0] * 49, "pm10": [40.0] * 49, "uv": [3.0] * 49} for i in ids}}
 class S:  # noqa: E302,E701
     @staticmethod
-    def pick(lat, lon, monitors_only=False):
+    def pick(lat, lon, monitors_only=False, radius_km=25.0):
+        if radius_km > 25 and lat == 7:
+            return {"src": "station", "station": "遠い", "provider": "AirGradient", "dist_km": 33.0, "monitor": False, "licence": "x", "fit_ok": True, "pm25": 9.0, "at": iso(top - H), "age_h": 1.0}
         o = {1: {"src": "station", "station": "Lake", "provider": "AirNow", "dist_km": 4.0, "monitor": True, "licence": "x", "fit_ok": True, "pm25": 10.0, "pm10": 22.0, "at": iso(top - H), "age_h": 1.0},
              5: {"src": "station", "station": "중구", "provider": "Korea Air Ministry of Environment", "dist_km": 1.0, "monitor": True, "licence": "x", "fit_ok": False, "pm25": 33.0, "pm10": 60.0, "at": iso(top - H), "age_h": 1.0}}.get(lat)
         return dict(o) if o else None
@@ -94,6 +96,7 @@ assert e["model"] is None and e["wx"] is None and e["air"]["src"] == "model" and
 k = R(mk("kr1", 5, "KR", r="경기남부"), W, {"중구": {"at": iso(top), "pm25": 31.0, "pm10": 55.0, "o3": 1.0, "no2": 2.0, "grade": {"pm25": 2}}}, {"경기남부": {"2026-12-29": {"pm25": 2}, "2026-12-30": {"pm25": 3}}})
 assert k["air"]["pm25"] == 31.0 and k["air"]["kr"] == {"pm25": 2} and "uv" not in k["model"] and k["wx"]["uvmax"] is None and len(k["kr_fc"]) == 2 and not k["model"].get("fit"), k
 j = R(mk("jp1", 6, "JP"))
+assert R(mk("jp2", 7, "JP"))["air"]["dist_km"] == 33.0 and R(mk("us3", 7, "US"))["air"] is None
 assert j["model"] is None and j["wx"] and "uv" not in j
 
 # a whole run on a handful of places, every service faked

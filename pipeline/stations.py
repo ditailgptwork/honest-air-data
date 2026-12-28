@@ -45,7 +45,7 @@ def slim(loc):
 class Stations:
     def __init__(self, key, now=None, fetch=get_json, pause=1.05, log=print):
         self.key, self.now, self.fetch, self.pause, self.log = key, now or utcnow(), fetch, pause, log
-        self.locs, self.cells, self.vals, self.calls = {}, {}, {}, 0
+        self.locs, self.cells, self.vals, self.calls, self.census = {}, {}, {}, 0, {}
 
     # -- reading
     def _get(self, url, params=None, headers=None, timeout=30):
@@ -58,6 +58,8 @@ class Stations:
         meta = self._meta(head)
         self.locs = {}
         for loc in meta:
+            name = sources._provider(loc) or "(none)"
+            self.census[name] = self.census.get(name, 0) + 1
             use = sources.licence_use(loc)
             c = loc["coordinates"]
             if use is None or c.get("latitude") is None or c.get("longitude") is None or not sources.listed(sources._provider(loc)):
@@ -111,10 +113,10 @@ class Stations:
                     if d <= radius_km:
                         yield d, self.locs[lid]
 
-    def pick(self, lat, lon, monitors_only=False, max_age_h=sources.CALIB_H, fresh_h=sources.FRESH_H):
+    def pick(self, lat, lon, monitors_only=False, max_age_h=sources.CALIB_H, fresh_h=sources.FRESH_H, radius_km=25.0):
         """The same answer as sources.openaq_nearest, from memory."""
         cands = []
-        for d, loc in self.near(lat, lon):
+        for d, loc in self.near(lat, lon, radius_km):
             rows = self.vals.get(loc["id"])
             if not rows or (monitors_only and not loc["isMonitor"]):
                 continue

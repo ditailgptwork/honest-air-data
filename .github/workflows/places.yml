@@ -37,6 +37,7 @@ jobs:
           OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           V1_FROM_LIVE: "1"
+          V2_DEBUG: "1"
       - if: always()
         uses: actions/cache/save@v5
         with:
