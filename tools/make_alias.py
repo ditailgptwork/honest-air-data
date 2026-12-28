@@ -51,7 +51,7 @@ MARK = lambda s: "".join(c for c in s if unicodedata.category(c) != "Mn")
 def key(s):
     s = MARK(unicodedata.normalize("NFD", s.lower())).replace("ı", "i").replace("ø", "o").replace("ł", "l").replace("đ", "d").replace("ß", "ss")
     return re.sub(r"[\s\-'’‘`.·・＝=,()]+", "", unicodedata.normalize("NFC", s))
-KEEP = re.compile(r"[A-Za-z\u00c0-\u024f\u1e00-\u1eff\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff\u0900-\u097f\u0980-\u09ff\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3\u200c \-'’.ー・々]+$")
+KEEP = re.compile(r"[A-Za-z\u00c0-\u024f\u1e00-\u1eff\u0370-\u03ff\u1f00-\u1fff\u0400-\u052f\u0530-\u058f\u0590-\u05ff\u0600-\u06ff\u0750-\u077f\u0900-\u0dff\u0e00-\u0eff\u1000-\u109f\u10a0-\u10ff\u1200-\u137f\u1780-\u17ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3\u200c \-'’.ー・々]+$")
 if __name__ == "__main__":
     KO, JA, AL, low = {}, {}, {}, []
     for p in P:

@@ -39,10 +39,10 @@ for p in P:
     if p.get("v1") and cc != "KR": continue                 # 108곳은 앱 안에 이미 이름표가 있다
     if cc == "JP": o["ja"] = ja(p)
     if cc in ("CN",): o["zh"] = zh(p, "gb2312")
-    if cc in ("TW", "HK"): o["zh-Hant"] = zh(p, "big5")
-    if cc == "RU": o["ru"] = cyr(p, False)
+    if cc in ("TW", "HK", "MO"): o["zh-Hant"] = zh(p, "big5")
+    if cc in ("RU", "BY", "KZ", "KG", "UZ", "TJ", "TM", "AM", "AZ", "GE", "MD", "LV", "LT", "EE"): o["ru"] = cyr(p, False)
     if cc == "UA": o["uk"] = cyr(p, True); o["ru"] = cyr(p, False)
-    if cc in ("EG", "IQ", "MA", "DZ", "TN", "JO", "LB", "AE"): o["ar"] = ar(p, False)
+    if cc in ("EG", "IQ", "MA", "DZ", "TN", "JO", "LB", "AE", "SY", "YE", "LY", "SD", "KW", "QA", "BH", "PS", "MR", "DJ", "EH"): o["ar"] = ar(p, False)
     if cc in ("IR", "AF"): o["fa"] = ar(p, True)
     if cc == "TH": o["th"] = plain(p, r"[\u0e00-\u0e7f]+")
     if cc in ("IN", "NP"): o["hi"] = plain(p, r"[\u0900-\u097f ]+")

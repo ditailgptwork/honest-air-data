@@ -13,6 +13,11 @@ RULE["CN"] = (700000, 50); RULE["IN"] = (100000, 30)   # 인도는 공식 측정
 for cc in ("BR", "MX", "ID", "PH", "TR", "RU"): RULE[cc] = (150000, 40)
 for cc in ("TH", "VN", "MY", "CO", "AR", "CL", "PE", "ZA", "MA", "DZ", "TN", "UA", "IQ", "JO", "LB", "AE", "EG"): RULE[cc] = (100000, 40)
 for cc in ("NG", "PK", "IR", "BD"): RULE[cc] = (250000, 40)
+# 2026-12-29: 나머지 나라 전부. 스토어에는 176개국에 나가 있는데 자료는 64개국뿐이라 암스테르담에서도 파리 공기가 나왔다.
+RICH = "NL BE LU CH AT DK IE PT CZ GR HU IL SK SI HR EE LV LT RO BG MT CY RS".split(); WIDE = "SE NO FI IS NZ".split()
+for cc in RICH: RULE[cc] = (30000, 18)
+for cc in WIDE: RULE[cc] = (20000, 22)
+SKIP = {"KP", "SA", "OM", "AQ", "BV", "HM", "TF", "GS", "PN", "SJ", "CC", "CX", "NF", "NU", "VA", "SH"}   # SA·OM: 기상 자료를 알리는 데 허가가 필요(법을 다 읽을 때까지), KP: 스토어가 없음
 def km(a, b, c, d):
     p = math.pi / 180; h = math.sin((c - a) * p / 2) ** 2 + math.cos(a * p) * math.cos(c * p) * math.sin((d - b) * p / 2) ** 2
     return 12742 * math.asin(math.sqrt(h))
@@ -42,13 +47,16 @@ for a, b, la, lo in kr_list.P:
     add(dict(id="kr-" + CODES[a + " " + b], name=ko, ko=ko, lat=la, lon=lo, cc="KR", tz="Asia/Seoul", r=region(a, b)))
 for j, (a, n, la, lo, b) in enumerate(EXTRA): ko = f"{a} {n}" if a == "인천" else n; add(dict(id=f"kr-x{j+1:02d}", name=ko, ko=ko, lat=la, lon=lo, cc="KR", tz="Asia/Seoul", r=region(a, b)))
 # ---- 다른 나라
-rows = sorted((v for v in G.values() if v["countrycode"] in ccs), key=lambda v: -v["population"])
+NEW = sorted({v["countrycode"] for v in G.values()} - ccs - SKIP); ccs |= set(NEW)
+for cc in NEW:
+    if cc not in RICH + WIDE: RULE[cc] = (60000, 35)
+rows = sorted((v for v in G.values() if v["countrycode"] in ccs), key=lambda v: (v["countrycode"] in NEW, -v["population"]))   # 먼저 있던 나라부터: id가 그대로다
 for v in rows:
     for r in by[v["countrycode"]]:
         if r.get("v1") and "g" not in r and km(r["lat"], r["lon"], v["latitude"], v["longitude"]) < 12: r["g"] = v["geonameid"]; break
 for v in rows:
     cc = v["countrycode"]; mn, gap = RULE[cc]
-    if v["population"] < mn: continue
+    if v["population"] < mn and by[cc]: continue   # 작은 나라도 가장 큰 도시 하나는 넣는다
     la, lo = v["latitude"], v["longitude"]
     if any(km(r["lat"], r["lon"], la, lo) < gap for r in by[cc]): continue
     s = slug(v["name"]) or str(v["geonameid"])
@@ -74,7 +82,7 @@ for cc in sorted(ccs):
     tot = n30 = o30 = 0
     for v in rows:
         if v["countrycode"] != cc: continue
-        d = min(km(r["lat"], r["lon"], v["latitude"], v["longitude"]) for r in by[cc]); o = min(km(r["lat"], r["lon"], v["latitude"], v["longitude"]) for r in by[cc] if r.get("v1")); p = v["population"]
+        d = min(km(r["lat"], r["lon"], v["latitude"], v["longitude"]) for r in by[cc]); o = min(km(r["lat"], r["lon"], v["latitude"], v["longitude"]) for r in by[cc] if r.get("v1") or cc in NEW) if cc not in NEW else 999; p = v["population"]
         tot += p; n30 += p * (d <= 30); o30 += p * (o <= 30)
     if tot: out.append(f"{cc} {100*o30/tot:.0f}→{100*n30/tot:.0f}"); T += tot; O += o30; N += n30
 print("30km 안 비율(%) 지금→새로:", " · ".join(out)); print("전체 %.0f → %.0f" % (100 * O / T, 100 * N / T))
