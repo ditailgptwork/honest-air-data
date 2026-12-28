@@ -17,6 +17,8 @@ on:
     paths:
       - "pipeline/**"
       - "cities.json"
+      - "places.json"
+      - "policy.json"
       - "tests/**"
       - ".github/workflows/hourly.yml"
 permissions:
