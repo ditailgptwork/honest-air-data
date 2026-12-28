@@ -76,7 +76,9 @@ MISS += [i for i in EN if i not in ids]
 def km(a, b, c, d):
     p = math.pi / 180; h = math.sin((c - a) * p / 2) ** 2 + math.cos(a * p) * math.cos(c * p) * math.sin((d - b) * p / 2) ** 2
     return 12742 * math.asin(math.sqrt(h))
+KREN = {"kr-11110": "Seoul Jongno-gu", "kr-11260": "Seoul Jungnang-gu", "kr-26260": "Busan Dongnae-gu", "kr-47940": "Ulleung-gun", "kr-x19": "Incheon Cheongna", "kr-x29": "Incheon Baengnyeongdo"}   # 소리가 바뀌는 이름(로마자 표기법)
 def en_kr(p):
+    if p["id"] in KREN: return KREN[p["id"]]
     out = []
     for w in p["ko"].split():
         m = re.match(r"^(.+)(구|군)$", w); r = rr(m[1]).replace(" ", "") + ("-gu" if m[2] == "구" else "-gun") if m and len(w) > 2 or m and w in ("중구", "동구", "서구", "남구", "북구") else rr(w).replace(" ", "")
@@ -133,6 +135,8 @@ for v in sorted(G.values(), key=lambda v: -v["population"]):
     ks = [ma.key(x) for x in names]
     if v["population"] >= 200000: ks += [k for k in dict.fromkeys(ma.key(x) for y in v["alternatenames"] if ma.KEEP.fullmatch(y) for x in (scripts(y) if HAN.fullmatch(y) else [y])) if len(k) > 1 and k not in ks and "|" not in k]
     T.append("\t".join(["|".join(names), q, str(round(d)), cc, "|" + "|".join(ks) + "|"]))
+import importlib; sys.path.insert(0, "/home/claude/pol/tools"); KT, kmiss = importlib.import_module("kr_towns").build(P); assert not kmiss, kmiss
+T = ["\t".join([n, i, "0", "KR", "|" + ma.key(n) + "|"]) for n, i in KT] + T   # 한국 읍·면·동이 맨 앞(찾을 때 400줄에서 끊는다)
 for ja, en, ko, la, lo in WARDS:
     d, q = min(((km(p["lat"], p["lon"], float(la), float(lo)), p["id"]) for p in by["JP"]), key=lambda x: x[0]); T.append("\t".join([f"{en}|{ja}|{ko}", q, str(round(d)), "JP", "|" + "|".join(ma.key(x) for x in (en, ja, ko, ja[:-1] if len(ja) > 2 else ja)) + "|"]))
 open(OUT + "/towns.tsv", "w", encoding="utf-8", newline="\n").write("\n".join(T) + "\n")
