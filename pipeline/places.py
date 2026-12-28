@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import math
 import os
+import shutil
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +31,12 @@ KEEP_WX_H = 3.0
 FAR_KM = 40.0  # where only readings may be shown, a station up to this far is better than an empty screen (its distance is on it)
 # JMA writes two of its areas into the neighbouring office's file
 JMA_FILE = {"014030": "014100", "460040": "460100"}
+ATTR2 = {
+    "cpcb": "Central Pollution Control Board (CPCB), India: Real time Air Quality Index, data.gov.in, published under the "
+            "Government Open Data License - India. Readings are not yet validated.",
+    "moenv": "環境部 (Ministry of Environment), 空氣品質指標(AQI), Open Government Data License 1.0: https://data.gov.tw/license",
+    "hkepd": "Environmental Protection Department, HKSAR Government, via DATA.GOV.HK (https://data.gov.hk/en/terms-and-conditions)",
+}
 DET = ("air_temperature", "relative_humidity", "wind_speed", "ultraviolet_index_clear_sky")
 
 
@@ -176,6 +183,12 @@ def jma_all(places, now, notes, fetch=get_json, text=sources.get_text, pause=0.1
 
 
 # ---------------------------------------------------------------- one place
+def agreed(src, near):
+    """A low reading far from the model is a fault when it stands alone, and the air when two more stations say it."""
+    v = src.get("pm25")
+    return v is not None and sum(1 for x in near if abs(x - v) <= max(3.0, 0.5 * v)) >= 2
+
+
 def record(p, now, cache, S, wx, ak, akfc, hist, donors, pending, count):
     rec = {k: p[k] for k in ("id", "name", "lat", "lon", "cc", "tz")}
     pol = POLICY.get(p["cc"], {})
@@ -193,12 +206,13 @@ def record(p, now, cache, S, wx, ak, akfc, hist, donors, pending, count):
     if S and obs is None and "forecast" in limits and not pol.get("model_now"):
         obs = S.pick(p["lat"], p["lon"], only, radius_km=FAR_KM)
     calib = obs.pop("calib", None) if obs else None
+    near = obs.pop("near", []) if obs else []
     if model and obs:
         calib_ok = pol.get("calib_fit", True)
         src = obs if obs.get("fit_ok", True) else (calib if calib_ok else None)
         if src:
             ratios = ratios_at_reading(model, src, cache, p["id"])
-            if suspect(src, ratios):
+            if suspect(src, ratios) and not agreed(src, near):
                 count["suspect"] = count.get("suspect", 0) + 1
                 if src is obs:
                     obs = None
@@ -242,7 +256,8 @@ def attribution(recs):
             used.add("openaq")
             low = x.lower()
             used.update(k for k, hit in (("airkorea", is_airkorea(x)), ("airnow", "airnow" in low),
-                                         ("eea", "eea" in low or "european environment" in low)) if hit)
+                                         ("eea", "eea" in low or "european environment" in low), ("cpcb", low == "cpcb"),
+                                         ("moenv", low == "taiwan moenv"), ("hkepd", low == "hong kong epd")) if hit)
             providers.add(x)
         if r["wx"]:
             used.add(r["wx"]["src"])
@@ -250,7 +265,8 @@ def attribution(recs):
                 used.add("asos")
         if r.get("rad"):
             used.add("khnp")
-    return [ATTR[k] for k in ATTR if k in used] + [f"Station data: {p} via OpenAQ" for p in sorted(providers)]
+    names = [] if all(r["cc"] == "KR" for r in recs) else ["Place names: GeoNames (geonames.org, CC BY 4.0)"]
+    return [t for k, t in {**ATTR, **ATTR2}.items() if k in used] + [f"Station data: {p} via OpenAQ" for p in sorted(providers)] + names
 
 
 def v1_records(ccs):
@@ -387,6 +403,9 @@ def main():
     print(json.dumps(status, ensure_ascii=False))
     if len(recs) < 0.9 * len(places):
         sys.exit("too few places")
+    # the workflow puts this copy back when a later run fails, so that v2 never disappears from the site
+    shutil.rmtree(Path("cache/v2_site"), ignore_errors=True)
+    shutil.copytree(SITE2, Path("cache/v2_site"))
 
 
 if __name__ == "__main__":

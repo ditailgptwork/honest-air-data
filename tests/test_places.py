@@ -99,6 +99,10 @@ j = R(mk("jp1", 6, "JP"))
 assert R(mk("jp2", 7, "JP"))["air"]["dist_km"] == 33.0 and R(mk("us3", 7, "US"))["air"] is None
 assert j["model"] is None and j["wx"] and "uv" not in j
 
+assert places.agreed({"pm25": 1.0}, [0.5, 2.0, 40.0]) and not places.agreed({"pm25": 1.0}, [0.5, 14.0]) and not places.agreed({"pm25": 90.0}, [12.0, 14.0, 9.0])
+at = places.attribution([{"cc": "IN", "model": None, "wx": None, "air": {"src": "station", "provider": "CPCB"}}])
+assert any("Central Pollution" in x for x in at) and any("GeoNames" in x for x in at), at
+
 # a whole run on a handful of places, every service faked
 PL = json.loads(Path("places.json").read_text(encoding="utf-8"))
 assert len({p["id"] for p in PL}) == len(PL) and all(k in p for p in PL for k in ("id", "name", "lat", "lon", "cc", "tz", "k"))
@@ -127,6 +131,6 @@ places.main()
 st = json.loads(Path("site/v2/status.json").read_text())
 assert st["places"] == len(sub) and st["weather"] == len(sub), st
 g = json.loads(next(Path("site/v2/c/KR").glob("*.json")).read_text(encoding="utf-8"))
-gu = [r for f in Path("site/v2/c/KR").glob("*.json") for r in json.loads(f.read_text(encoding="utf-8"))["cities"] if r["name"].startswith("서울 ")]
+gu = [r for f in Path("site/v2/c/KR").glob("*.json") for r in json.loads(f.read_text(encoding="utf-8"))["cities"] if r["id"].startswith("kr-11")]
 assert gu and all(r["wx"]["temp"] == 1.0 and "verify" not in r["wx"] for r in gu), gu[:1]
 print("places ok", st["files"], "files", st["bytes"] // st["places"], "bytes a place")

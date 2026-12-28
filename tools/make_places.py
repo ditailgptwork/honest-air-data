@@ -9,7 +9,7 @@ for cc in ("US", "CA", "AU"): RULE[cc] = (50000, 22)
 for cc in ("GB", "DE", "FR", "ES", "IT", "PL"): RULE[cc] = (50000, 18)
 RULE["JP"] = (60000, 14); RULE["TW"] = (80000, 14)
 for cc in ("HK", "SG", "KR"): RULE[cc] = (10**9, 1)
-RULE["CN"] = (700000, 50); RULE["IN"] = (300000, 45)
+RULE["CN"] = (700000, 50); RULE["IN"] = (100000, 30)   # 인도는 공식 측정소가 530곳이라 촘촘하게
 for cc in ("BR", "MX", "ID", "PH", "TR", "RU"): RULE[cc] = (150000, 40)
 for cc in ("TH", "VN", "MY", "CO", "AR", "CL", "PE", "ZA", "MA", "DZ", "TN", "UA", "IQ", "JO", "LB", "AE", "EG"): RULE[cc] = (100000, 40)
 for cc in ("NG", "PK", "IR", "BD"): RULE[cc] = (250000, 40)
@@ -55,6 +55,9 @@ for v in rows:
     if s in byid: s = f"{s}-{(v['admin1code'] or cc).lower()}"
     if s in byid: s = f"{s}-{v['geonameid']}"
     add(dict(id=s, name=v["name"], lat=round(la, 2), lon=round(lo, 2), cc=cc, tz=v["timezone"], g=v["geonameid"], a=v["admin1code"]))
+DROP = set(json.load(open("/home/claude/pol/tools/drop.json")))   # 모델 값을 못 보여 주는 나라에서 40km 안에 측정소도 없는 곳(12-29 시험 실행으로 확인)
+keep = [r for r in keep if r["id"] not in DROP]
+for cc in list(by): by[cc] = [r for r in by[cc] if r["id"] not in DROP]
 for cc, L in by.items():           # 묶음 하나에 24곳쯤, 가까운 곳끼리
     n = max(1, math.ceil(len(L) / 24)); cols = max(1, round(math.sqrt(n))); L2 = sorted(L, key=lambda r: r["lon"]); w = math.ceil(len(L2) / cols); k = 0
     for i in range(0, len(L2), w):

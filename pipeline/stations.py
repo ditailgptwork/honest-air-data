@@ -18,6 +18,12 @@ META = Path("cache/stations.json")
 META_KEEP_H = 20.0
 PAGE = 1000
 MAX_PAGES = 60
+# Networks v2 may show on top of sources.LISTED. Their terms were read at the source on 2026-12-29, and the store
+# description of the version that reads v2 (Not Fine 0.9.0) names them. v1 keeps its own list: the versions that
+# read v1 do not name these. provider in OpenAQ -> (name shown, licence, 'fit' or 'show')
+MORE = {"cpcb": ("CPCB", "GODL-India", "fit"),
+        "taiwan": ("Taiwan MOENV", "Open Government Data License 1.0 (Taiwan)", "fit"),
+        "hong kong": ("Hong Kong EPD", "DATA.GOV.HK Terms and Conditions 1.2", "show")}
 
 
 def _pages(url, params, headers, fetch, pause, stop=None):
@@ -60,9 +66,13 @@ class Stations:
         for loc in meta:
             name = sources._provider(loc) or "(none)"
             self.census[name] = self.census.get(name, 0) + 1
-            use = sources.licence_use(loc)
+            more = MORE.get(name.strip().lower())
+            if more:
+                loc["provider"] = {"name": more[0]}
+                loc["licenses"] = [{"name": more[1]}]
+            use = more[2] if more else sources.licence_use(loc)
             c = loc["coordinates"]
-            if use is None or c.get("latitude") is None or c.get("longitude") is None or not sources.listed(sources._provider(loc)):
+            if use is None or c.get("latitude") is None or c.get("longitude") is None or not (more or sources.listed(sources._provider(loc))):
                 continue
             loc["_use"] = use
             self.locs[loc["id"]] = loc
@@ -128,6 +138,7 @@ class Stations:
             return None
         cands.sort(key=lambda x: x[0])
         pick = dict(cands[0][1])
+        pick["near"] = [r["pm25"] for _, r in cands[1:6]]
         if not pick.get("fit_ok"):
             cal = next((r for _, r in cands if r.get("fit_ok")), None)
             if cal:

@@ -2,7 +2,7 @@
 import json, math, re, sys, unicodedata, importlib.util
 from collections import Counter, defaultdict
 sys.path.insert(0, "/usr/local/lib/python3.13/site-packages")
-G = json.load(open(sys.argv[1])); P = json.load(open("places.json")); OUT = sys.argv[2]
+G = json.load(open(sys.argv[1])); P = json.load(open("places_raw.json")); OUT = sys.argv[2]
 sys.argv = ["x", sys.argv[1], "/tmp/claude-0/s/142600829207/scratchpad/names_auto.json"]
 spec = importlib.util.spec_from_file_location("mn", "tools/make_names.py"); mn = importlib.util.module_from_spec(spec)
 import io, contextlib
@@ -28,10 +28,12 @@ LOC = {"ja": {"aihara": "相模原", "suginami": "杉並区", "edogawe": "江戸
        "ur": {"faisalabad": "فیصل آباد", "rawalpindi": "راولپنڈی", "multan": "ملتان", "quetta": "کوئٹہ", "sargodha": "سرگودھا", "sialkot": "سیالکوٹ", "chunian": "چونیاں", "jhang-sadr": "جھنگ", "sukkur": "سکھر", "sahiwal": "ساہیوال", "rahim-yar-khan": "رحیم یار خان", "jalalpur-pirwala": "جلالپور پیروالا", "pindi-bhattian": "پنڈی بھٹیاں", "mingora": "مینگورہ", "mirpur-khas": "میرپور خاص", "bhawana": "بھوانہ", "bahawalpur": "بہاولپور", "arifwala": "عارف والا", "dera-ismail-khan": "ڈیرہ اسماعیل خان", "battagram": "بٹگرام", "kasur": "قصور", "larkana": "لاڑکانہ", "nawabshah": "نوابشاہ", "burewala": "بورے والا", "hafizabad": "حافظ آباد"}}
 DROP = {"maragheh-42"}
 ids = {p["id"] for p in P}
+MISS = []
 for lg, m in LOC.items():
     for i, v in m.items():
-        assert i in ids, (lg, i); N.setdefault(i, {})[lg] = v
-for i in EN: assert i in ids, i
+        if i in ids: N.setdefault(i, {})[lg] = v
+        else: MISS.append(i)
+MISS += [i for i in EN if i not in ids]
 def km(a, b, c, d):
     p = math.pi / 180; h = math.sin((c - a) * p / 2) ** 2 + math.cos(a * p) * math.cos(c * p) * math.sin((d - b) * p / 2) ** 2
     return 12742 * math.asin(math.sqrt(h))
@@ -66,4 +68,4 @@ for v in sorted(G.values(), key=lambda v: -v["population"]):
 open(OUT + "/towns.tsv", "w", encoding="utf-8", newline="\n").write("\n".join(T) + "\n")
 json.dump(P, open("places_clean.json", "w"), ensure_ascii=False, separators=(",", ":"))
 dup = [k for k, c in Counter((p["name"], p["cc"]) for p in P).items() if c > 1]
-print("places", len(P), "towns", len(T), "같은 이름", dup[:20]); print([r for r in rows if "\tKR\t" in r][28:34], [r for r in rows if "\tKR\t" in r][150:156]); print(T[:4], [t for t in T if t.endswith("JP")][:4])
+print("고침표에 있지만 목록에 없는 것", MISS); print("places", len(P), "towns", len(T), "같은 이름", dup[:20]); print([r for r in rows if "\tKR\t" in r][28:34], [r for r in rows if "\tKR\t" in r][150:156]); print(T[:4], [t for t in T if t.endswith("JP")][:4])

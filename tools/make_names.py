@@ -1,6 +1,6 @@
 """그 나라 말로 적은 이름을 GeoNames 다른 이름에서 고른다. 말 표시가 없어서 글자와 규칙으로 고르고, 이상한 것은 표로 고친다."""
 import json, re, sys, difflib, unicodedata
-G = json.load(open(sys.argv[1])); P = json.load(open("places.json")); OUT = sys.argv[2]
+G = json.load(open(sys.argv[1])); P = json.load(open("places_raw.json")); OUT = sys.argv[2]
 def alts(p): return [x for x in G[str(p["g"])]["alternatenames"]] if p.get("g") else []
 def enc(x, c):
     try: x.encode(c); return True
