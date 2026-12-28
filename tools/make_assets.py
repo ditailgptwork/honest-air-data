@@ -136,7 +136,7 @@ for v in sorted(G.values(), key=lambda v: -v["population"]):
     if v["population"] >= 200000: ks += [k for k in dict.fromkeys(ma.key(x) for y in v["alternatenames"] if ma.KEEP.fullmatch(y) for x in (scripts(y) if HAN.fullmatch(y) else [y])) if len(k) > 1 and k not in ks and "|" not in k]
     T.append("\t".join(["|".join(names), q, str(round(d)), cc, "|" + "|".join(ks) + "|"]))
 import importlib; sys.path.insert(0, "/home/claude/pol/tools"); KT, kmiss = importlib.import_module("kr_towns").build(P); assert not kmiss, kmiss
-T = ["\t".join([n, i, "0", "KR", "|" + ma.key(n) + "|"]) for n, i in KT] + T   # 한국 읍·면·동이 맨 앞(찾을 때 400줄에서 끊는다)
+T = ["\t".join([n, i, "0", "KR", "|" + ma.key(n) + "|" + (n[:-1] + "면|" if n[-1] == "읍" else "")]) for n, i in KT] + T   # 한국 읍·면·동이 맨 앞(찾을 때 400줄에서 끊는다). 읍은 「면」으로 쳐도 찾는다(대소면 → 대소읍)
 for ja, en, ko, la, lo in WARDS:
     d, q = min(((km(p["lat"], p["lon"], float(la), float(lo)), p["id"]) for p in by["JP"]), key=lambda x: x[0]); T.append("\t".join([f"{en}|{ja}|{ko}", q, str(round(d)), "JP", "|" + "|".join(ma.key(x) for x in (en, ja, ko, ja[:-1] if len(ja) > 2 else ja)) + "|"]))
 open(OUT + "/towns.tsv", "w", encoding="utf-8", newline="\n").write("\n".join(T) + "\n")

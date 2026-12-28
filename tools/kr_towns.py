@@ -35,7 +35,6 @@ def build(P):
         if not pid and code[:2] in ("29", "31"): pid = find(SIDO[code[:2]])
         if pid:
             out.setdefault((town, pid), 1)
-            if town[-1] == "읍" and len(town) > 2: out.setdefault((town[:-1] + "면", pid), 1)   # 읍으로 올라간 지 얼마 안 된 곳은 면으로 부르기도 한다
         else: miss.add((code, sgg))
     for n, w in CALL.items():
         pid = find(w)
