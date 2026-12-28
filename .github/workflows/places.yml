@@ -1,0 +1,54 @@
+name: places-test
+# 2026-12-29: tries the wider place list (v2) on a side branch. main and the published site are not touched;
+# the result goes to the branch v2-preview.
+on:
+  push:
+    branches: [places]
+permissions:
+  contents: write
+concurrency:
+  group: places-test
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python tests/test_offline.py
+      - run: python tests/test_cross.py
+      - run: python tests/test_stations.py
+      - run: python tests/test_places.py
+      - uses: actions/cache/restore@v5
+        with:
+          path: cache
+          key: places-${{ github.run_id }}
+          restore-keys: |
+            places-
+            cams-
+      - run: python -u -m pipeline.places
+        env:
+          ADS_API_KEY: ${{ secrets.ADS_API_KEY }}
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          V1_FROM_LIVE: "1"
+      - if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: cache
+          key: places-${{ github.run_id }}
+      - name: preview branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r site/v2 /tmp/out/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan v2-preview
+          git rm -rfq . && rm -rf site cache pipeline tests
+          cp -r /tmp/out/v2 . || echo "no result" > README.md
+          git add -A && git commit -qm "v2 preview from run ${{ github.run_id }}" && git push -f origin v2-preview

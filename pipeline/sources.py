@@ -231,9 +231,14 @@ def _reading(lj, loc, sensors, d, now, max_age_h, fresh_h):
 
 
 # ---------------------------------------------------------------- MET Norway
-def metno_weather(lat, lon, tz=None):
-    j = get_json("https://api.met.no/weatherapi/locationforecast/2.0/complete",
-                 {"lat": round(lat, 4), "lon": round(lon, 4)})
+def metno_fetch(lat, lon):
+    return get_json("https://api.met.no/weatherapi/locationforecast/2.0/complete",
+                    {"lat": round(lat, 4), "lon": round(lon, 4)})
+
+
+def metno_weather(lat, lon, tz=None, j=None):
+    """j: an answer fetched earlier (v2 keeps one for up to three hours); None = ask now."""
+    j = j or metno_fetch(lat, lon)
     now = utcnow()
     rows = [t for t in j["properties"]["timeseries"]
             if parse_iso(t["time"]) >= now - dt.timedelta(minutes=59)][:24]
@@ -359,7 +364,11 @@ def _kma_items(j):
     return j["response"]["body"]["items"]["item"]
 
 
-def kma_weather(lat, lon, key):
+KMA_CATS = ("TMP", "REH", "WSD", "POP", "PTY", "SKY", "PCP", "TMN", "TMX")
+
+
+def kma_weather(lat, lon, key, store=None):
+    """store: {grid: {"base", "items"}} keeps the village forecast between runs (a new one comes every 3 hours)."""
     nx, ny = kma_grid(lat, lon)
     kst = utcnow() + dt.timedelta(hours=9)
     b = kst - dt.timedelta(minutes=45)
@@ -374,10 +383,17 @@ def kma_weather(lat, lon, key):
         bd, bt = b2.strftime("%Y%m%d"), f"{max(hours):02d}00"
     else:
         bd, bt = (b2 - dt.timedelta(days=1)).strftime("%Y%m%d"), "2300"
-    fc_items = _kma_items(get_json(f"{KMA}/getVilageFcst", {
-        "serviceKey": key, "pageNo": 1, "numOfRows": 1000, "dataType": "JSON",
-        "base_date": bd, "base_time": bt, "nx": nx, "ny": ny},
-        timeout=KMA_TIMEOUT, tries=2))
+    kept = (store or {}).get(f"{nx},{ny}")
+    if kept and kept.get("base") == bd + bt:
+        fc_items = [dict(zip(("fcstDate", "fcstTime", "category", "fcstValue"), x)) for x in kept["items"]]
+    else:
+        fc_items = _kma_items(get_json(f"{KMA}/getVilageFcst", {
+            "serviceKey": key, "pageNo": 1, "numOfRows": 1000, "dataType": "JSON",
+            "base_date": bd, "base_time": bt, "nx": nx, "ny": ny},
+            timeout=KMA_TIMEOUT, tries=2))
+        if store is not None:
+            store[f"{nx},{ny}"] = {"base": bd + bt, "items": [[i["fcstDate"], i["fcstTime"], i["category"], i["fcstValue"]]
+                                                              for i in fc_items if i["category"] in KMA_CATS]}
     fc = {}
     for i in fc_items:
         fc.setdefault(i["fcstDate"] + i["fcstTime"], {})[i["category"]] = i["fcstValue"]

@@ -222,7 +222,11 @@ def main():
     now = utcnow()
     cities = json.loads(Path("cities.json").read_text(encoding="utf-8"))
     errors, notes = [], []
-    cache, cams_updated = cams.refresh(cities, now, log=print)
+    points = cities  # 2026-12-29: one CAMS download also serves the places of v2 (places.py)
+    if Path("places.json").exists():
+        have = {c["id"] for c in cities}
+        points = cities + [p for p in json.loads(Path("places.json").read_text(encoding="utf-8")) if p["id"] not in have]
+    cache, cams_updated = cams.refresh(points, now, log=print)
     hist = bias.load()
     led, led_from = ledger.load()
     if led_from == "lost":

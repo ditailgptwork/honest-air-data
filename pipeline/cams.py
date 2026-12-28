@@ -77,15 +77,16 @@ def extract(ds, cities, base):
     lons = np.asarray(ds.longitude.values, dtype=float)
     steps = ds.step.values.astype("timedelta64[h]").astype(int)
     times = [iso(base + dt.timedelta(hours=int(h))) for h in steps]
-    pm25, pm10, uv = _var(ds, "pm25"), _var(ds, "pm10"), _var(ds, "uv")
+    # 2026-12-29: read each field once; with thousands of points a lazy read per point would take hours
+    pm25, pm10, uv = (np.asarray(_var(ds, k).values) for k in ("pm25", "pm10", "uv"))
     out = {}
     for c in cities:
         lon = c["lon"] % 360 if lons.max() > 180 else ((c["lon"] + 180) % 360) - 180
         i, j = int(np.abs(lats - c["lat"]).argmin()), int(np.abs(lons - lon).argmin())
         out[c["id"]] = {
-            "pm25": [round(float(v) * 1e9, 1) for v in pm25[:, i, j].values],
-            "pm10": [round(float(v) * 1e9, 1) for v in pm10[:, i, j].values],
-            "uv": [round(max(float(v), 0.0) * 40, 1) for v in uv[:, i, j].values],
+            "pm25": [round(float(v) * 1e9, 1) for v in pm25[:, i, j]],
+            "pm10": [round(float(v) * 1e9, 1) for v in pm10[:, i, j]],
+            "uv": [round(max(float(v), 0.0) * 40, 1) for v in uv[:, i, j]],
         }
     return {"base": iso(base), "times": times, "cities": out}
 
