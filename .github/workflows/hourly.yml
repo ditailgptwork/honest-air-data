@@ -66,6 +66,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python tests/test_offline.py
       - run: python tests/test_cross.py
+      - run: python tests/test_stations.py
+      - run: python tests/test_places.py
       - uses: actions/cache/restore@v5
         with:
           path: cache
@@ -78,7 +80,19 @@ jobs:
           OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
-      - if: steps.build.outputs.cams_updated == 'true'
+      # 2026-12-29: about three thousand places (v2). A failure here leaves v1 alone and puts the last v2 back.
+      - id: places
+        continue-on-error: true
+        timeout-minutes: 20
+        run: python -u -m pipeline.places
+        env:
+          ADS_API_KEY: ${{ secrets.ADS_API_KEY }}
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - if: steps.places.outcome != 'success'
+        run: rm -rf site/v2 && if [ -d cache/v2_site ]; then cp -r cache/v2_site site/v2; fi
+      # saved every run now: the weather answers, the station list and the fitting history of v2 live here
+      - if: steps.build.outcome == 'success'
         uses: actions/cache/save@v5
         with:
           path: cache
