@@ -12,7 +12,7 @@ Files (published every hour):
 - `v1/radiation.json` and `v1/radbook.json`: KHNP real-time ambient dose around the nuclear plants (data.go.kr 15157701, licence: no restriction) for the Korean cities within 30 km of one (today Busan and Ulsan). The answer's fields are documented in the portal's Swagger (GET /getradiorate: item expl, name, time and value in uSv/h; read 2026-12-04) and are read by name; another shape falls back to a generic reading (the numeric field in the ambient range: 0.01-5 uSv/h or 10-5000 nSv/h). Nothing is shown when the dose is unclear, and radiation.json keeps the first items so a real answer can be checked. A city gets `rad` = plant, distance, the median of the posts in uSv/h, their number and time, and, once three days are in radbook.json, the area's own range over the last seven days. No national threshold is quoted and no alarm word is used.
 - `v1/quakes.json`: M4.5+ earthquakes in the last 24 h
 - `v1/status.json`: what worked in the last run
-- `v2/c/{CC}/{k}.json`: the same record as v1 for about 3,100 places (`places.json`), up to 35 places a file; `k` is the file a place is in and never changes for a place once an app version has shipped with it. The 108 cities of v1 are copied from v1, so both versions say the same thing. Built by `pipeline/places.py` after v1; when it fails, v1 is not touched and the last v2 is published again.
+- `v2/c/{CC}/{k}.json`: the same record as v1 for about 4,300 places in 231 countries and territories (`places.json`), up to 35 places a file; `k` is the file a place is in and never changes for a place once an app version has shipped with it. The 108 cities of v1 are copied from v1, so both versions say the same thing. Built by `pipeline/places.py` after v1; when it fails, v1 is not touched and the last v2 is published again.
 - `v2/status.json`: counts per country, notes of the last run
 
 When it runs: `.github/workflows/clock.yml` asks for a build about every 56 minutes. It waits on the `clock` environment (a 55-minute wait timer, so no runner is held), dispatches `hourly.yml` and winds itself again with the built-in token; a schedule every 6 hours restarts it if it ever stops. GitHub's own hourly schedule ran only 3-5 times a day (Nov 2026).
@@ -34,6 +34,7 @@ Data sources and attribution:
 Licence and country rules (pre-launch review, 2026-11-04):
 
 - A station is used only when OpenAQ lists a reviewed licence for it that allows commercial use. No licence, non-commercial or unreviewed custom terms: not used. No-derivatives (AirKorea) or share-alike: shown exactly as published, never used to fit the model.
+- Countries added on 2026-12-29 show only the air of this hour (`model_now`) until their weather law has been read; six of them (NL, BE, SE, NO, CH, NZ) have the full service.
 - `policy.json` turns off forecasts, weather or earthquakes per country where a local licence is needed (Japan, Taiwan, Vietnam, Indonesia, Kenya) and limits Türkiye to government monitors. Earthquakes in and around Korea are left out (지진관측법 §16).
 - Korea (review 2026-11-09): the PM outlook stays (미세먼지 is not a 기상현상 in 기상법; 대기환경보전법 does not bar private PM outlooks), but weather comes only from KMA as issued (`wx_only`, no MET Norway fallback) and there is no own UV outlook (`uv: false`).
 
