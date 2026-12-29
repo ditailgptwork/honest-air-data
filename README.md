@@ -32,6 +32,7 @@ Data sources and attribution:
   - Belgium: IRCEL-CELINE (Belgian Interregional Environment Agency), CC BY 4.0.
   - Netherlands: bron www.luchtmeetnet.nl, reuse allowed with the source named (at most 100 calls in 5 minutes).
   - Finland: Finnish Meteorological Institute open data, air quality observations of the cities and networks listed at https://www.ilmatieteenlaitos.fi/liite-2, CC BY 4.0.
+  - United Kingdom: © Crown copyright Defra via uk-air.defra.gov.uk, licenced under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), UK-AIR SOS API (one call per pollutant; -99 is a missing hour).
 - Place names and positions of v2: GeoNames (geonames.org), CC BY 4.0, some names corrected; Korean districts are our own table (a point near each district office).
 - MET Norway Locationforecast (api.met.no), CC BY 4.0.
 - 기상청 단기예보 조회서비스 (공공누리 제1유형). Official forecasts are relayed as issued.

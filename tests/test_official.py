@@ -11,7 +11,8 @@ UTC = dt.timezone.utc
 now = dt.datetime(2026, 12, 29, 1, 25, tzinfo=UTC)
 places = [{"id": "berlin", "cc": "DE", "lat": 52.52, "lon": 13.405}, {"id": "warsaw", "cc": "PL", "lat": 52.23, "lon": 21.01},
           {"id": "prague", "cc": "CZ", "lat": 50.075, "lon": 14.44}, {"id": "gent", "cc": "BE", "lat": 51.05, "lon": 3.72},
-          {"id": "utrecht", "cc": "NL", "lat": 52.09, "lon": 5.12}, {"id": "helsinki", "cc": "FI", "lat": 60.17, "lon": 24.94}]
+          {"id": "utrecht", "cc": "NL", "lat": 52.09, "lon": 5.12}, {"id": "helsinki", "cc": "FI", "lat": 60.17, "lon": 24.94},
+          {"id": "bristol", "cc": "GB", "lat": 51.45, "lon": -2.59}]
 
 # hours: CET all year, midnight is hour 24 of the day before
 assert o.uba_hour(dt.datetime(2026, 12, 28, 23, 30, tzinfo=UTC)) == ("2026-12-28", 24)
@@ -67,6 +68,12 @@ def get(url, params=None, headers=None, timeout=30, tries=3, pause=2.0):
         m = lambda i, c: {"IdRegistration": i, "ComponentCode": c}  # noqa: E731
         return {"data": {"Localities": [{"LocalityCode": "ALIB", "Name": "Praha 4-Libuš", "Localization": {"LatAsNumber": 50.0073, "LonAsNumber": 14.4459},
                                          "MeasuringPrograms": [{"Measurements": [m(10, "PM2_5"), m(11, "PM10"), m(5, "SO2")]}, {"Measurements": [m(12, "NO2")]}]}]}}
+    if "sos-ukair" in url:
+        x = lambda label, v, ago, at=(51.449, -2.584, "NaN"): {"station": {"properties": {"label": label}, **({"geometry": {"coordinates": list(at)}} if at else {})},  # noqa: E731
+                                                                  "lastValue": {"timestamp": int((now - dt.timedelta(hours=ago)).timestamp() * 1000), "value": v}}
+        pm = "-Particulate matter less than 2.5 micro m (aerosol)"
+        return ([x("Bristol Temple Way" + pm, 4.245, 1.4), x("Stoke-on-Trent Centre" + pm, -99, 1.4), x("GB_SamplingFeature_missingFOI", 5.7, 1.4, None),
+                 x("Closed" + pm, 8, 900)] if p["phenomenon"] == 6001 else [x("Bristol Temple Way-Nitrogen dioxide (air)", 21.4, 1.4)] if p["phenomenon"] == 8 else [])
     if "irceline" in url:
         x = lambda label, v, ago: {"station": {"properties": {"label": label}, "geometry": {"coordinates": [3.729, 51.058, "NaN"]}},  # noqa: E731
                                    "lastValue": {"timestamp": int((now - dt.timedelta(hours=ago)).timestamp() * 1000), "value": v}}
@@ -104,6 +111,8 @@ assert list(R["irceline"]) == ["44R701"] and R["irceline"]["44R701"]["name"] == 
 assert R["luchtmeetnet"]["NL10636"]["v"] == {"pm25": [5.0, "2026-12-29T00:00:00Z"]} and R["luchtmeetnet"]["NL10639"]["lat"] == 52.067, R["luchtmeetnet"]
 assert R["fmi"]["60.18739,24.95060"]["name"] == "Helsinki Kallio 2" and R["fmi"]["60.18739,24.95060"]["v"] == {
     "pm25": [4.5, "2026-12-29T01:00:00Z"], "pm10": [6.0, "2026-12-29T01:00:00Z"], "o3": [63.3, "2026-12-29T00:00:00Z"], "no2": [1.7, "2026-12-29T01:00:00Z"]}, R["fmi"]
+assert R["ukair"] == {"Bristol Temple Way": {"name": "Bristol Temple Way", "lat": 51.449, "lon": -2.584,
+                                             "v": {"pm25": [4.2, "2026-12-29T00:01:00Z"], "no2": [21.4, "2026-12-29T00:01:00Z"]}}}, R["ukair"]
 assert "FAILED" not in log[0], log
 
 # the next run: station lists come from the store, and an agency that is down keeps its last hours

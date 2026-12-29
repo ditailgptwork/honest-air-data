@@ -10,6 +10,7 @@ an open interface of their own. Each is read once a run and handed to stations.p
     be  IRCEL-CELINE, SOS API              CC BY 4.0
     nl  Luchtmeetnet                       reuse with the source named, at most 100 calls in 5 minutes
     fi  FMI open data                      CC BY 4.0          stations of the cities and of the FMI
+    gb  Defra UK-AIR, SOS API              Open Government Licence v3.0
 
 The terms were read at the source on 2026-12-29 (README, "Station networks"). The store description of every version
 that reads v2 names these agencies with their official links; add a reader here only together with that line.
@@ -202,6 +203,27 @@ def irceline(now, meta, near, get=get_json, text=text_of):
     return {}, out
 
 
+# ---------------------------------------------------------------- United Kingdom
+UKAIR = "https://uk-air.defra.gov.uk/sos-ukair/api/v1/timeseries"
+UKAIR_WHAT = re.compile(r"-(?:Particulate|Ozone|Nitrogen|Sulphur|Carbon)\b.*$")  # "Reading New Town-Ozone (air)"
+
+
+def ukair(now, meta, near, get=get_json, text=text_of):
+    """The same kind of interface as IRCELINE, with the latitude first and -99 for a missing hour."""
+    out = Rows()
+    for key, ph in IRCELINE_PHENOMENON.items():
+        for x in get(UKAIR, {"expanded": "true", "phenomenon": ph}, timeout=60):
+            last, st = x.get("lastValue") or {}, x.get("station") or {}
+            c = [num(v) for v in ((st.get("geometry") or {}).get("coordinates") or [])[:2]]
+            name = UKAIR_WHAT.sub("", (st.get("properties") or {}).get("label") or "").strip()
+            if not name or not last.get("timestamp") or len(c) < 2 or None in c:  # a few series have no station behind them
+                continue
+            at = dt.datetime.fromtimestamp(last["timestamp"] / 1000, UTC)
+            if now - at < dt.timedelta(hours=KEEP_H):
+                out.put(name, [name, max(c), min(c)], key, last.get("value"), at)
+    return {}, out
+
+
 # ---------------------------------------------------------------- Netherlands
 NL = "https://api.luchtmeetnet.nl/open_api"
 NL_DETAILS = 60  # station pages asked for in one run (100 calls in 5 minutes are allowed)
@@ -293,6 +315,9 @@ AGENCIES = {
     "fmi": ("FI", "FMI", "CC BY 4.0", fmi,
             "Official stations: FMI (Ilmatieteen laitos, Finland): Finnish Meteorological Institute open data, air quality observations of the "
             "cities and networks listed at https://www.ilmatieteenlaitos.fi/liite-2, CC BY 4.0. Not yet validated."),
+    "ukair": ("GB", "Defra UK-AIR", "Open Government Licence v3.0", ukair,
+              f"Official stations: Defra UK-AIR (United Kingdom): © Crown {dt.date.today().year} copyright Defra via uk-air.defra.gov.uk, licenced under the "
+              "Open Government Licence (OGL, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Not yet validated."),
 }
 COUNTRIES = {a[0] for a in AGENCIES.values()}
 BY_NAME = {a[1].lower(): k for k, a in AGENCIES.items()}

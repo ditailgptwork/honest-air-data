@@ -25,8 +25,9 @@ FLOOR = 1.0  # ug/m3: below this a low-cost sensor is at the end of its range
 MORE = {"cpcb": ("CPCB", "GODL-India", "fit"),
         "taiwan": ("Taiwan MOENV", "Open Government Data License 1.0 (Taiwan)", "fit"),
         "hong kong": ("Hong Kong EPD", "DATA.GOV.HK Terms and Conditions 1.2", "show")}
-# Listed for v1 but no longer named in the 0.9.0 description (one station in the whole world), so v2 leaves it out.
-DROP = {"palas"}
+# Listed for v1 but no longer named in the 0.9.0 description, so v2 leaves them out: one Palas station in the whole
+# world, and the London network, which no place of ours was using (London is read at Defra now, official.py).
+DROP = {"palas", "london air quality network"}
 
 
 def _pages(url, params, headers, fetch, pause, stop=None):
