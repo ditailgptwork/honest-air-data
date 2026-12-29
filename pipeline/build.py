@@ -24,7 +24,7 @@ from .common import clean, get_json, haversine_km, iso, parse_iso, utcnow
 
 SITE = Path("site/v1")
 ATTR = {
-    "cams": "Contains modified Copernicus Atmosphere Monitoring Service information 2026 (CC BY 4.0, "
+    "cams": f"Contains modified Copernicus Atmosphere Monitoring Service information {utcnow().year} (CC BY 4.0, "
             "https://creativecommons.org/licenses/by/4.0/), corrected with station readings. Neither the European "
             "Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or "
             "data it contains.",

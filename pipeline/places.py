@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import bias, cams, sources
+from . import bias, cams, official as agencies, pollen, sources
 from .build import (ATTR, LIVE, POLICY, borrow_fits, choose_air, cross_sources, fit_model, is_airkorea, official,
                     ratios_at_reading, suspect, write)
 from .common import apparent_temp, clean, get_json, haversine_km, iso, parse_iso, r1, utcnow, vmax, vmin, wmo_from_jma
@@ -36,6 +36,10 @@ ATTR2 = {
             "Government Open Data License - India. Readings are not yet validated.",
     "moenv": "環境部 (Ministry of Environment), 空氣品質指標(AQI), Open Government Data License 1.0: https://data.gov.tw/license",
     "hkepd": "Environmental Protection Department, HKSAR Government, via DATA.GOV.HK (https://data.gov.hk/en/terms-and-conditions)",
+    **agencies.ATTR,
+    "pollen": f"Pollen: contains modified Copernicus Atmosphere Monitoring Service information {utcnow().year} (CAMS European air "
+              "quality forecasts, CC BY 4.0). A model forecast that CAMS calls experimental, not a pollen count. Levels after "
+              "MeteoSwiss (olive: Spanish Aerobiology Network).",
 }
 DET = ("air_temperature", "relative_humidity", "wind_speed", "ultraviolet_index_clear_sky")
 
@@ -253,6 +257,9 @@ def attribution(recs):
         for x in prov + [x.get("provider") for x in (r.get("cross") or []) if x.get("kind") != "model"]:
             if not x:
                 continue
+            if agencies.key_of(x):  # read at the agency itself, not through OpenAQ
+                used.add(agencies.key_of(x))
+                continue
             used.add("openaq")
             low = x.lower()
             used.update(k for k, hit in (("airkorea", is_airkorea(x)), ("airnow", "airnow" in low),
@@ -265,6 +272,8 @@ def attribution(recs):
                 used.add("asos")
         if r.get("rad"):
             used.add("khnp")
+        if r.get("pollen"):
+            used.add("pollen")
     names = [] if all(r["cc"] == "KR" for r in recs) else ["Place names: GeoNames (geonames.org, CC BY 4.0)"]
     return [t for k, t in {**ATTR, **ATTR2}.items() if k in used] + [f"Station data: {p} via OpenAQ" for p in sorted(providers)] + names
 
@@ -294,13 +303,20 @@ def main():
     if not cache or len(set(cache.get("cities", {})) & ids) < len(ids):  # a test run, or the first after new places
         cache, _ = cams.refresh(places, now, log=print)
     v1 = v1_records(sorted({p["cc"] for p in places if p.get("v1")}))
+    pollen_job = pollen.start(now, places, log=notes.append)  # runs beside the rest, read at the end
     kr_key, oa_key = os.environ.get("DATA_GO_KR_KEY"), os.environ.get("OPENAQ_API_KEY")
     S = None
     if oa_key:
         try:
             S = Stations(oa_key, now, log=notes.append).load()
         except Exception as e:  # noqa: BLE001
-            notes.append(f"stations: {clean(e)[:200]} (model values only)")
+            notes.append(f"stations: {clean(e)[:200]} (no OpenAQ in this run)")
+    if S is None:
+        S = Stations(oa_key or "", now, log=notes.append)
+    try:
+        agencies.add_to(S, places, now, log=notes.append)
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"official: {clean(e)[:200]}")
     ak = akfc = {}
     if kr_key:
         for name, f in (("now", lambda: sources.airkorea_now(kr_key)), ("forecast", lambda: sources.airkorea_forecast(kr_key, now))):
@@ -355,6 +371,13 @@ def main():
     hist, donors, pending, recs = load(BIAS_STORE, {}), [], [], {}
     for p in places:
         r = v1.get(p["id"])
+        if r is not None and p["cc"] in agencies.COUNTRIES:  # v1 names no agency of these countries: the air is chosen again
+            try:
+                new = record(p, now, cache, S, r.get("wx"), ak, akfc, hist, donors, pending, count)
+                if agencies.key_of((new.get("air") or {}).get("provider")):
+                    r = {**r, **new, "wx": r.get("wx")}
+            except Exception as e:  # noqa: BLE001
+                notes.append(f"{p['id']}: {clean(e)[:120]}")
         if r is None:
             try:
                 r = record(p, now, cache, S, wx.get(p["id"]), ak, akfc, hist, donors, pending, count)
@@ -369,6 +392,19 @@ def main():
     quiet = []
     borrow_fits(pending, donors, quiet)
     notes.append(f"fitted {len(donors)}, borrowed {len(pending) - len(quiet)}, raw model {len(quiet)}")
+
+    try:
+        air_pollen = pollen.finish(pollen_job, places, log=notes.append)
+    except Exception as e:  # noqa: BLE001
+        air_pollen = None
+        notes.append(f"pollen: {clean(e)[:160]}")
+    with_pollen = 0
+    for p in places:
+        r = recs.get(p["id"])
+        have = r and pollen.today(air_pollen, p, now, r.get("limits") or ())
+        if have:
+            recs[p["id"]] = {**r, "pollen": have}
+            with_pollen += 1
 
     groups = {}
     for p in places:
@@ -391,7 +427,7 @@ def main():
         c[1] += s == "station"
         c[2] += bool(r.get("wx"))
     status = {"v": 2, "generated": iso(now), "places": len(recs), "files": len(groups), "bytes": size, "air": src,
-              "weather": sum(1 for r in recs.values() if r.get("wx")), "count": count, "seconds": round(time.time() - t_start),
+              "weather": sum(1 for r in recs.values() if r.get("wx")), "pollen": with_pollen, "count": count, "seconds": round(time.time() - t_start),
               "by_cc": by_cc, "notes": notes[:40]}
     write(SITE2 / "status.json", status)
     if S and os.environ.get("V2_DEBUG"):  # test runs: how far the closest living station is, and who runs them

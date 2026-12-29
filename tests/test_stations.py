@@ -75,4 +75,10 @@ assert m["near"] == [8.0]
 n = len(seen)
 S2 = stations.Stations("k", now + dt.timedelta(hours=1), fetch=fake, pause=0, log=lambda *a: None).load()
 assert not any(u.endswith("/locations") for u, _ in seen[n:]), "the list is read once a day"
+c = lambda v, mon=False, km=1.0: ((0 if mon else 1, 0, km), {"pm25": v, "monitor": mon})  # noqa: E731
+v = lambda cs: [r["pm25"] for _, r in stations.Stations.off_the_floor(cs)]  # noqa: E731
+assert v([c(0.2), c(2.9), c(3.5), c(3.1)]) == [2.9, 3.5, 3.1, 0.2], "a sensor on the floor among neighbours that read more"
+assert v([c(0.2), c(0.6), c(0.9), c(4.0)]) == [0.2, 0.6, 0.9, 4.0], "clean air: most of them read next to nothing"
+assert v([c(0.3), c(1.2), c(1.4)]) == [0.3, 1.2, 1.4] and v([c(0.2), c(9.0)]) == [0.2, 9.0], "one neighbour is not enough"
+assert v([c(0.4, True), c(5.0), c(6.0)]) == [0.4, 5.0, 6.0], "a reference monitor stays"
 print("stations ok", S.calls, "calls")

@@ -18,12 +18,15 @@ META = Path("cache/stations.json")
 META_KEEP_H = 20.0
 PAGE = 1000
 MAX_PAGES = 60
+FLOOR = 1.0  # ug/m3: below this a low-cost sensor is at the end of its range
 # Networks v2 may show on top of sources.LISTED. Their terms were read at the source on 2026-12-29, and the store
 # description of the version that reads v2 (Not Fine 0.9.0) names them. v1 keeps its own list: the versions that
 # read v1 do not name these. provider in OpenAQ -> (name shown, licence, 'fit' or 'show')
 MORE = {"cpcb": ("CPCB", "GODL-India", "fit"),
         "taiwan": ("Taiwan MOENV", "Open Government Data License 1.0 (Taiwan)", "fit"),
         "hong kong": ("Hong Kong EPD", "DATA.GOV.HK Terms and Conditions 1.2", "show")}
+# Listed for v1 but no longer named in the 0.9.0 description (one station in the whole world), so v2 leaves it out.
+DROP = {"palas"}
 
 
 def _pages(url, params, headers, fetch, pause, stop=None):
@@ -72,7 +75,7 @@ class Stations:
                 loc["licenses"] = [{"name": more[1]}]
             use = more[2] if more else sources.licence_use(loc)
             c = loc["coordinates"]
-            if use is None or c.get("latitude") is None or c.get("longitude") is None or not (more or sources.listed(sources._provider(loc))):
+            if name.strip().lower() in DROP or use is None or c.get("latitude") is None or c.get("longitude") is None or not (more or sources.listed(sources._provider(loc))):
                 continue
             loc["_use"] = use
             self.locs[loc["id"]] = loc
@@ -87,6 +90,28 @@ class Stations:
                                                           "datetime": {"utc": (r.get("datetime") or {}).get("utc")}})
         self.log(f"stations: {len(self.locs)} usable, {len(self.vals)} with a reading in {sources.CALIB_H:.0f} h, {self.calls} calls")
         return self
+
+    def add(self, key, rows, name, licence, twin_km=0.4):
+        """Stations read at an agency itself (official.py), as reference monitors. The same station in OpenAQ's EEA
+        feed is put aside, so that one instrument is never counted twice. Returns how many were."""
+        gone = 0
+        for sid, r in rows.items():
+            if "pm25" not in r["v"]:
+                continue
+            for _, loc in list(self.near(r["lat"], r["lon"], twin_km)):
+                who = (loc["provider"]["name"] or "").lower()
+                if "eea" in who or "european environment" in who:
+                    c = loc["coordinates"]
+                    self.cells[(math.floor(c["latitude"]), math.floor(c["longitude"]))].remove(loc["id"])
+                    del self.locs[loc["id"]]
+                    gone += 1
+            lid = f"{key}:{sid}"
+            self.locs[lid] = {"id": lid, "name": r["name"], "isMonitor": True, "provider": {"name": name}, "licenses": [{"name": licence}],
+                              "coordinates": {"latitude": r["lat"], "longitude": r["lon"]}, "_use": "fit",
+                              "sensors": [{"id": f"{lid}:{k}", "parameter": {"name": k, "units": "µg/m³"}} for k in r["v"]]}
+            self.cells.setdefault((math.floor(r["lat"]), math.floor(r["lon"])), []).append(lid)
+            self.vals[lid] = [{"sensorsId": f"{lid}:{k}", "value": v, "datetime": {"utc": t}} for k, (v, t) in r["v"].items()]
+        return gone
 
     def _meta(self, head):
         if META.exists():
@@ -123,6 +148,15 @@ class Stations:
                     if d <= radius_km:
                         yield d, self.locs[lid]
 
+    @staticmethod
+    def off_the_floor(cands):
+        """A low-cost sensor that reads next to nothing goes behind the others when the next ones read clearly more
+        (Tel Aviv, 2026-12-29: 0.2 at 8 km, 2.9 to 3.5 around it). Reference monitors stay where they are."""
+        floor = [c for c in cands if not c[1].get("monitor") and c[1]["pm25"] < FLOOR]
+        rest = [c for c in cands if c not in floor]
+        near = sorted(r["pm25"] for _, r in rest[:5])
+        return rest + floor if floor and len(near) >= 2 and near[len(near) // 2] >= 2 * FLOOR else cands
+
     def pick(self, lat, lon, monitors_only=False, max_age_h=sources.CALIB_H, fresh_h=sources.FRESH_H, radius_km=25.0):
         """The same answer as sources.openaq_nearest, from memory."""
         cands = []
@@ -137,6 +171,7 @@ class Stations:
         if not cands:
             return None
         cands.sort(key=lambda x: x[0])
+        cands = self.off_the_floor(cands)
         pick = dict(cands[0][1])
         pick["near"] = [r["pm25"] for _, r in cands[1:6]]
         if not pick.get("fit_ok"):

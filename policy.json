@@ -1,207 +1,1256 @@
 {
-  "_why": "Country rules from the pre-launch legal review (2026-11-04). forecast:false = no model forecast, no UV forecast, no 'best hours' (a local forecasting licence is required); weather:false = no weather at all; quakes:false = no earthquake list; monitors_only = only government reference monitors are shown; uv:false = no own UV outlook; wx_only = weather only from this service, no fallback; calib_fit:false = when the shown reading may not be used for fitting (AirKorea), the model is not fitted to other open sensors nor given their ratio, so the outlook stays the raw model. model_now = when no station reads, this hour's raw model value is shown as the air now (labelled model, no outlook).",
-  "JP": {"forecast": false, "note": "気象業務法 17条 予報業務許可; JMA forecasts are relayed as issued"},
-  "TW": {"forecast": false, "weather": false, "note": "氣象法: forecasts need a CWA permit"},
-  "VN": {"forecast": false, "weather": false, "note": "Law on Hydro-Meteorology: forecasting needs a licence"},
-  "ID": {"forecast": false, "weather": false, "quakes": false, "note": "UU 31/2009 §36: public MKG information services are BMKG's"},
-  "SA": {"forecast": false, "weather": false, "note": "Meteorology law §3: NCM licence for any weather publication"},
-  "KE": {"forecast": false, "weather": false, "note": "Meteorology Act 2026 not yet checked"},
-  "KR": {"quakes": false, "uv": false, "wx_only": "kma", "calib_fit": false, "note": "지진관측법 §16: only KMA announces quake observations; 기상법 §17: weather only as KMA issues it (no other source, no own UV outlook); PM outlooks stay (2026-11-09 review); calib_fit:false (2026-11-09): the open low-cost sensors here read far from the official monitors (28 cities, mean |ln| error vs AirKorea 0.51 after fitting, 0.31 raw), so the PM outlook stays the raw CAMS model"},
-  "TR": {"monitors_only": true, "note": "MGM law §27: private station readings need MGM permission"},
-  "NG": {"forecast": false, "weather": false, "model_now": true, "note": "NiMet Act 2022 s.30(2)(a): forecasts from other sources disseminated for a public or commercial purpose outside NiMet approval are an offence (N1m or 3 years); s.8(2) NiMet licenses meteorological activities (checked 2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "TZ": {"forecast": false, "weather": false, "model_now": true, "note": "TMA Act 2019 s.27, s.31(5): weather and climate forecasts and warnings to the public need TMA permission; s.31(2): name TMA as the source (checked 2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "EG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Law re-organizing the Egyptian Meteorological Authority (in force by 2023-06): meteorological services need its licence; false weather information fined up to EGP 5m (checked 2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "ZA": {"note": "SAWS Amendment Act 48 of 2013 s.30A: only publishing a false or misleading severe weather warning is an offence (no consent rule, no air-quality warning in the enacted text); the app issues no warnings (checked 2026-11-28)"},
-  "ET": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "CD": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "UG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "RW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "GH": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "CI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "SN": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "ML": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "BF": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "NE": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "TD": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "CM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "AO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "ZM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "ZW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "MZ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "MG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "MA": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "DZ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "TN": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "JO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "LB": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "IQ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "AF": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "UA": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."},
-  "AD": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AL": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AX": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "AZ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BA": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BB": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BE": {"note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of the RMI to forecasts; the app relays MET Norway forecasts and issues no warnings"},
-  "BG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BH": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BJ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BL": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BN": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BQ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BY": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "BZ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CF": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CH": {"note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of MeteoSwiss to forecasts; the app relays MET Norway forecasts and issues no warnings"},
-  "CK": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CR": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CU": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CV": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CY": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "CZ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "DJ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "DK": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "DM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "DO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "EC": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "EE": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "EH": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "ER": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "FI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "FJ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "FK": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "FM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "FO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GA": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GD": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GE": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GF": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GL": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GN": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GP": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GQ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GR": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GU": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "GY": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "HN": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "HR": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "HT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "HU": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "IE": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "IL": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "IM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "IS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "JE": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "JM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "KG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "KH": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "KI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "KM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "KN": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "KW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "KY": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "KZ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LA": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LC": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LK": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LR": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LU": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LV": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "LY": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MC": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MD": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "ME": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MF": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MH": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MK": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MN": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MP": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MQ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MR": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MU": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MV": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "MW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "NA": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "NC": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "NI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "NL": {"note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of KNMI to forecasts; the app relays MET Norway forecasts and issues no warnings"},
-  "NO": {"note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of MET Norway to forecasts; the data are MET Norway's own, CC BY 4.0; the app relays MET Norway forecasts and issues no warnings"},
-  "NR": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "NZ": {"note": "Full service (checked 2026-12-29): WMO list of legal status, Meteorological Services Act 1990: the Minister designates who gives the authorised warnings; forecasts are not reserved; the app relays MET Norway forecasts and issues no warnings"},
-  "PA": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "PF": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "PG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "PM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "PR": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "PS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "PT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "PW": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "PY": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "QA": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "RE": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "RO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Law 139/2000: private weather forecasts need prior authorisation (CMS, Lawyers Week 2021-06-03; checked 2026-12-29). This hour's air only (model_now)."},
-  "RS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SB": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SC": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SD": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SE": {"note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of SMHI to forecasts; the app relays MET Norway forecasts and issues no warnings"},
-  "SI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SK": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SL": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SR": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "ST": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SV": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SX": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SY": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "SZ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "TC": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "TG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "TJ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "TL": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "TM": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "TO": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "TT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "TV": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "UY": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "UZ": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "VC": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "VE": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "VG": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "VI": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "VU": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "WF": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "WS": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "XK": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "YE": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."},
-  "YT": {"forecast": false, "weather": false, "quakes": false, "model_now": true, "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."}
+ "_why": "Country rules from the pre-launch legal review (2026-11-04). forecast:false = no model forecast, no UV forecast, no 'best hours' (a local forecasting licence is required); weather:false = no weather at all; quakes:false = no earthquake list; monitors_only = only government reference monitors are shown; uv:false = no own UV outlook; wx_only = weather only from this service, no fallback; calib_fit:false = when the shown reading may not be used for fitting (AirKorea), the model is not fitted to other open sensors nor given their ratio, so the outlook stays the raw model. model_now = when no station reads, this hour's raw model value is shown as the air now (labelled model, no outlook).",
+ "JP": {
+  "forecast": false,
+  "note": "気象業務法 17条 予報業務許可; JMA forecasts are relayed as issued"
+ },
+ "TW": {
+  "forecast": false,
+  "weather": false,
+  "note": "氣象法: forecasts need a CWA permit"
+ },
+ "VN": {
+  "forecast": false,
+  "weather": false,
+  "note": "Law on Hydro-Meteorology: forecasting needs a licence"
+ },
+ "ID": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "note": "UU 31/2009 §36: public MKG information services are BMKG's"
+ },
+ "SA": {
+  "forecast": false,
+  "weather": false,
+  "note": "Meteorology law §3: NCM licence for any weather publication"
+ },
+ "KE": {
+  "forecast": false,
+  "weather": false,
+  "note": "Meteorology Act 2026 not yet checked"
+ },
+ "KR": {
+  "quakes": false,
+  "uv": false,
+  "wx_only": "kma",
+  "calib_fit": false,
+  "note": "지진관측법 §16: only KMA announces quake observations; 기상법 §17: weather only as KMA issues it (no other source, no own UV outlook); PM outlooks stay (2026-11-09 review); calib_fit:false (2026-11-09): the open low-cost sensors here read far from the official monitors (28 cities, mean |ln| error vs AirKorea 0.51 after fitting, 0.31 raw), so the PM outlook stays the raw CAMS model"
+ },
+ "TR": {
+  "monitors_only": true,
+  "note": "MGM law §27: private station readings need MGM permission"
+ },
+ "NG": {
+  "forecast": false,
+  "weather": false,
+  "model_now": true,
+  "note": "NiMet Act 2022 s.30(2)(a): forecasts from other sources disseminated for a public or commercial purpose outside NiMet approval are an offence (N1m or 3 years); s.8(2) NiMet licenses meteorological activities (checked 2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "TZ": {
+  "forecast": false,
+  "weather": false,
+  "model_now": true,
+  "note": "TMA Act 2019 s.27, s.31(5): weather and climate forecasts and warnings to the public need TMA permission; s.31(2): name TMA as the source (checked 2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "EG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Law re-organizing the Egyptian Meteorological Authority (in force by 2023-06): meteorological services need its licence; false weather information fined up to EGP 5m (checked 2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "ZA": {
+  "note": "SAWS Amendment Act 48 of 2013 s.30A: only publishing a false or misleading severe weather warning is an offence (no consent rule, no air-quality warning in the enacted text); the app issues no warnings (checked 2026-11-28)"
+ },
+ "ET": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "CD": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "UG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "RW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "GH": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "CI": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "SN": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "ML": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "BF": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "NE": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "TD": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "CM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "AO": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "ZM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "ZW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "MZ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "MG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "MA": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Bill 05.26 (adopted by the government on 2026-07-09): the new agency would alone publish weather bulletins and public warnings; checked 2026-12-29, not in force yet. This hour's air only (model_now)."
+ },
+ "DZ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "TN": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "The transport minister announced a ban on weather data from unofficial sources on social networks (2024-11-18); checked 2026-12-29. This hour's air only (model_now)."
+ },
+ "JO": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "LB": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "IQ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "AF": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+ },
+ "UA": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Bill 15347 on hydrometeorological activity (certified specialists, register) is before the parliament (checked 2026-12-29)"
+ },
+ "AD": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "AG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "AI": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "AL": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "AM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "AS": {
+  "note": "Full service (checked 2026-12-29): United States law applies, private forecasts are not restricted; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "AT": {
+  "note": "Full service (checked 2026-12-29): GeoSphere Austria-Gesetz §§ 4-5 (bill 1365 d.B. XXVII. GP): the service warns the public and competes with private providers; no permit for forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "AW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "AX": {
+  "note": "Full service (checked 2026-12-29): the rule of Finland applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "AZ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BA": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BB": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BE": {
+  "note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of the RMI to forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "BG": {
+  "note": "Full service (checked 2026-12-29): bill of the law on NIMH (2019): forecasts are a task of the institute, no permit and no penalty for others; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "BH": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BI": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BJ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BL": {
+  "note": "Full service (checked 2026-12-29): the rule of France applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "BM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BN": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BO": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "No act on forecasts found (checked 2026-12-29). This hour's air only (model_now)."
+ },
+ "BQ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BS": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BT": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BY": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "BZ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "CF": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "CG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "CH": {
+  "note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of MeteoSwiss to forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "CK": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "CR": {
+  "note": "Full service (checked 2026-12-29): Ley 5222 (1973): the IMN gives the service to the whole country (art. 3), no exclusive right, no permit and no penalty for others; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "CU": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "CV": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "CW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "CY": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "CZ": {
+  "note": "Full service (checked 2026-12-29): Act 262/2024: only warnings are reserved to CHMU (§ 6(1), fine § 10); no permit for forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "DJ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "DK": {
+  "note": "Full service (checked 2026-12-29): no permit found; private firms sell forecasts (Deloitte note for DMI, 2016); the app relays MET Norway forecasts and issues no warnings"
+ },
+ "DM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "DO": {
+  "note": "Full service (checked 2026-12-29): Ley 19-24 (2024): INDOMET issues forecasts and warnings (art. 16), no exclusive right, no permit and no penalty for others; whoever makes readings shares them with INDOMET (art. 19); the app relays MET Norway forecasts and issues no warnings"
+ },
+ "EC": {
+  "note": "Full service (checked 2026-12-29): Ley del INAMHI (Decreto Supremo 3438, 1979): forecasts are a task of INAMHI (art. 1 d), no exclusive right, no permit and no penalty for others; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "EE": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Two acts at riigiteataja.ee did not open (2026-12-29). This hour's air only (model_now)."
+ },
+ "EH": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "ER": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "FI": {
+  "note": "Full service (checked 2026-12-29): Act 212/2018 gives FMI duties, no exclusive right; private forecasters serve consumers (KKV/549/14.00.40/2022); the app relays MET Norway forecasts and issues no warnings"
+ },
+ "FJ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "FK": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "FM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "FO": {
+  "note": "Full service (checked 2026-12-29): served by DMI, the rule of Denmark applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "GA": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GD": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GE": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GF": {
+  "note": "Full service (checked 2026-12-29): the rule of France applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "GG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GI": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GL": {
+  "note": "Full service (checked 2026-12-29): served by DMI, the rule of Denmark applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "GM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GN": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GP": {
+  "note": "Full service (checked 2026-12-29): the rule of France applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "GQ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GR": {
+  "note": "Full service (checked 2026-12-29): no permit found in what was read; a Greek weather site with a public app (freemeteo) and the National Observatory publish forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "GT": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "CONRED declares public alerts (Acuerdo Gubernativo 443-2000, art. 39); the act that created INSIVUMEH not read yet (checked 2026-12-29). This hour's air only (model_now)."
+ },
+ "GU": {
+  "note": "Full service (checked 2026-12-29): United States law applies, private forecasts are not restricted; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "GW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "GY": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "HN": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "HR": {
+  "note": "Full service (checked 2026-12-29): Zakon o meteoroloskoj i hidroloskoj djelatnosti NN 66/19, 114/22: no permit for forecasts; warnings only in their original form with the source (art. 18(4)); the app relays MET Norway forecasts and issues no warnings"
+ },
+ "HT": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "HU": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Decree 547/2023 § 9: whoever gives meteorological services has a graduate meteorologist on staff; § 11: warnings by HungaroMet (checked 2026-12-29). No weather until that is settled"
+ },
+ "IE": {
+  "note": "Full service (checked 2026-12-29): no permit found; private weather services are sold to the public (Dail, 31 May 2001); the app relays MET Norway forecasts and issues no warnings"
+ },
+ "IL": {
+  "note": "Full service (checked 2026-12-29): State Comptroller 70A (2020): meteorology works without a comprehensive law; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "IM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "IS": {
+  "note": "Full service (checked 2026-12-29): WMO list of legal status: no exclusive right to forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "JE": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "JM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "KG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "KH": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "KI": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "KM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "KN": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "KW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "KY": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "KZ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Ecological Code art. 166-1: state monopoly on general weather services made with the state network, forecasts and storm information included; checked 2026-12-29, whether other data falls outside is open. This hour's air only (model_now)."
+ },
+ "LA": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "LC": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "LI": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "LK": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "LR": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "LS": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "LT": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Law XV-1029 on climate change adaptation takes over the weather rules on 2027-01-01; its text is not read yet (the 2024 draft had no permit for others). Checked 2026-12-29. This hour's air only (model_now)."
+ },
+ "LU": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "LV": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "No permit found in five acts (checked 2026-12-29), the act that governs LVGMC today not read yet. This hour's air only (model_now)."
+ },
+ "LY": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MC": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MD": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "ME": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MF": {
+  "note": "Full service (checked 2026-12-29): the rule of France applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "MH": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MK": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MN": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MO": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MP": {
+  "note": "Full service (checked 2026-12-29): United States law applies, private forecasts are not restricted; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "MQ": {
+  "note": "Full service (checked 2026-12-29): the rule of France applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "MR": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MS": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MT": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MU": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MV": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "MW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "NA": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "NC": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "NI": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "NL": {
+  "note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of KNMI to forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "NO": {
+  "note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of MET Norway to forecasts; the data are MET Norway's own, CC BY 4.0; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "NR": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "NZ": {
+  "note": "Full service (checked 2026-12-29): WMO list of legal status, Meteorological Services Act 1990: the Minister designates who gives the authorised warnings; forecasts are not reserved; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "PA": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Decreto Ejecutivo 2 of 2022: no permit for others; Ley 209 of 2021 itself is a scan and not read yet (checked 2026-12-29). This hour's air only (model_now)."
+ },
+ "PF": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "PG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "PM": {
+  "note": "Full service (checked 2026-12-29): the rule of France applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "PR": {
+  "note": "Full service (checked 2026-12-29): United States law applies, private forecasts are not restricted; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "PS": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "PT": {
+  "note": "Full service (checked 2026-12-29): Decreto-Lei 68/2012: IPMA is the national authority, no exclusive right and no permit for forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "PW": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "PY": {
+  "note": "Full service (checked 2026-12-29): Ley 1228/1986: creates the national service, no exclusive right, no permit and no penalty for others; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "QA": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "RE": {
+  "note": "Full service (checked 2026-12-29): the rule of France applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "RO": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Law 139/2000: private weather forecasts need prior authorisation (CMS, Lawyers Week 2021-06-03; checked 2026-12-29). This hour's air only (model_now)."
+ },
+ "RS": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Law 88/2010 art. 11-12: other providers register; fines (checked 2026-12-29)"
+ },
+ "SB": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SC": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SD": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SE": {
+  "note": "Full service (checked 2026-12-29): WMO list of legal status, no exclusive right of SMHI to forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "SI": {
+  "note": "Full service (checked 2026-12-29): ZDMHS (UL RS 60/2017): only warnings are reserved (art. 15(4), fine art. 21); no permit for forecasts; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "SK": {
+  "note": "Full service (checked 2026-12-29): Act 201/2009: no permit for forecasts; whoever passes on information names the source (§ 13(4)); the app relays MET Norway forecasts and issues no warnings"
+ },
+ "SL": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SO": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SR": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SS": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "ST": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SV": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SX": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SY": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "SZ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "TC": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "TG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "TJ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "TL": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "TM": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "TO": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "TT": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "TV": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "UY": {
+  "note": "Full service (checked 2026-12-29): Ley 19.158: INUMET's warnings are official (art. 4), no permit for forecasts, the source is named; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "UZ": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Law on hydrometeorological activity (signed 2022-01-12): official warnings and forecasts for public safety only through the authorised state body, permits for legal entities; checked 2026-12-29 (press report, the law itself not read). This hour's air only (model_now)."
+ },
+ "VC": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "VE": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "VG": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "VI": {
+  "note": "Full service (checked 2026-12-29): United States law applies, private forecasts are not restricted; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "VU": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "WF": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "WS": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "XK": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "YE": {
+  "forecast": false,
+  "weather": false,
+  "quakes": false,
+  "model_now": true,
+  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+ },
+ "YT": {
+  "note": "Full service (checked 2026-12-29): the rule of France applies; the app relays MET Norway forecasts and issues no warnings"
+ },
+ "CN": {
+  "forecast": false,
+  "weather": false,
+  "model_now": true,
+  "note": "Meteorology Law art. 22 and CMA Order 26 (2015) art. 6: nobody but the meteorological stations may publish public forecasts or warnings, fine up to CNY 50,000 (art. 38) (checked 2026-12-29)"
+ }
 }

@@ -127,9 +127,26 @@ sources.airkorea_forecast = lambda k, n: {}
 places.met_all.__defaults__ = (lambda la, lo: met(), 4)
 places.kma_all.__defaults__ = (lambda la, lo, k, st: {"src": "KMA", "at": iso(top), "temp": 2.0, "call": 1}, 3)
 places.get_json = lambda *a, **k: {}
+# the agencies: one German station next to Berlin (a v1 city, whose air is chosen again) and next to a place v1 does not have
+berlin = next(p for p in sub if p["id"] == "berlin")
+other = next(p for p in sub if p["cc"] == "DE" and p["id"] != "berlin" and abs(p["lat"] - berlin["lat"]) > 1)
+Path("site/v1/c/DE.json").write_text(json.dumps({"cities": [{"id": "berlin", "name": "Berlin", "cc": "DE", "air": {"src": "model"}, "model": None, "wx": {"src": "MET Norway", "at": iso(top), "temp": 1.5}, "extra": 1}]}))
+asked = []
+def agencies_fake(pl, t, store, log=print, **k):  # noqa: E302
+    asked.append(len(pl))
+    row = lambda q, v: {"name": "Station " + q["id"], "lat": q["lat"] + 0.02, "lon": q["lon"], "v": {"pm25": [v, iso(top - 2 * H)], "pm10": [v * 2, iso(top - 2 * H)]}}  # noqa: E731
+    store["uba"] = {"t": iso(t), "rows": {"1": row(berlin, 21.0), "2": row(other, 19.0)}}
+    return store
+places.agencies.refresh = agencies_fake
 places.main()
 st = json.loads(Path("site/v2/status.json").read_text())
 assert st["places"] == len(sub) and st["weather"] == len(sub), st
+de = {r["id"]: (r, j["attr"]) for f in Path("site/v2/c/DE").glob("*.json") for j in [json.loads(f.read_text(encoding="utf-8"))] for r in j["cities"]}
+for q, v in ((berlin, 21.0), (other, 19.0)):
+    r, at = de[q["id"]]
+    assert r["air"]["provider"] == "UBA" and r["air"]["pm25"] == v and r["model"]["fit_by"]["provider"] == "UBA" and r["wx"], r["air"]
+    assert any(x.startswith("Official stations: UBA (") for x in at) and not any("OpenAQ" in x for x in at), at
+assert asked == [len(sub)] and de["berlin"][0]["wx"]["temp"] == 1.5 and de["berlin"][0]["extra"] == 1 and Path("cache/official.json").exists()
 g = json.loads(next(Path("site/v2/c/KR").glob("*.json")).read_text(encoding="utf-8"))
 gu = [r for f in Path("site/v2/c/KR").glob("*.json") for r in json.loads(f.read_text(encoding="utf-8"))["cities"] if r["id"].startswith("kr-11")]
 assert gu and all(r["wx"]["temp"] == 1.0 and "verify" not in r["wx"] for r in gu), gu[:1]
