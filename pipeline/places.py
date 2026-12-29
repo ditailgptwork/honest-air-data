@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import bias, cams, kma_uv, official as agencies, pollen, sources
+from . import bias, cams, kma_pollen, kma_uv, official as agencies, pollen, sources
 from .build import (ATTR, LIVE, POLICY, borrow_fits, choose_air, cross_sources, fit_model, is_airkorea, official,
                     ratios_at_reading, suspect, undamped, write)
 from .common import apparent_temp, clean, get_json, haversine_km, iso, parse_iso, r1, utcnow, vmax, vmin, wmo_from_jma
@@ -324,7 +324,7 @@ def attribution(recs):
         if r.get("rad"):
             used.add("khnp")
         if r.get("pollen"):
-            used.add("pollen")
+            used.add("kma_pollen" if r["pollen"].get("by") == "KMA" else "pollen")
         if r.get("uv_by"):
             used.add("kma_uv")
     names = [] if all(r["cc"] == "KR" for r in recs) else ["Place names: GeoNames (geonames.org, CC BY 4.0)"]
@@ -459,10 +459,14 @@ def main():
     except Exception as e:  # noqa: BLE001
         air_pollen = None
         notes.append(f"pollen: {clean(e)[:160]}")
-    with_pollen = 0
+    kr_pollen, home, with_pollen = None, [p for p in places if p["cc"] == "KR"], 0
+    try:
+        kr_pollen = kma_pollen.table(kr_key, now, log=notes.append) if kr_key else None
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"kma pollen: {clean(e)[:140]}")
     for p in places:
         r = recs.get(p["id"])
-        have = r and pollen.today(air_pollen, p, now, r.get("limits") or ())
+        have = r and (kma_pollen.today(kr_pollen, p, now, home) if p["cc"] == "KR" else pollen.today(air_pollen, p, now, r.get("limits") or ()))
         if have:
             recs[p["id"]] = {**r, "pollen": have}
             with_pollen += 1

@@ -82,3 +82,40 @@ assert not none, none
 old = [c for p in P for c in uv.codes_of(p, P)[:1] if c[:2] in ("29", "46") and c not in uv.MOVED]
 assert not old, old
 print("uv ok", len(P), "places")
+
+# ---- the pollen risk index: seasons, issues, grades one higher, the shape the app reads
+from pipeline import kma_pollen as kp  # noqa: E402
+
+K = lambda y, mo, d, h: dt.datetime(y, mo, d, h, 20, tzinfo=U) - dt.timedelta(hours=9)  # noqa: E731
+assert kp.issues(K(2027, 4, 10, 5)) == ["2027040918", "2027040906", "2027040818"]
+assert kp.issues(K(2027, 4, 10, 7))[0] == "2027041006" and kp.issues(K(2027, 4, 10, 23))[0] == "2027041018"
+called = []
+
+
+def spring(url, q, timeout=None, tries=None):
+    called.append(url.rsplit("/", 1)[1])
+    if q["time"] == "2027041018":
+        return {"response": {"header": {"resultCode": "03"}}}
+    v = {"getOakPollenRiskIdxV3": ["2", "3", "1", ""], "getPinePollenRiskIdxV3": ["0", "0", "0", "0"]}[url.rsplit("/", 1)[1]]
+    items = [{"code": "D07", "areaNo": a, "date": q["time"], **dict(zip(kp.DAYS, v))} for a in ("1100000000", "1111000000", "1224000000")]
+    return {"response": {"header": {"resultCode": "00"}, "body": {"totalCount": 3, "items": {"item": items}}}}
+
+
+ps = store.with_name("pollen.json")
+t = kp.table("k", K(2027, 4, 10, 20), log.append, spring, ps)
+assert t["base"] == "2027041006" and set(called) == {"getOakPollenRiskIdxV3", "getPinePollenRiskIdxV3"}, (t["base"], called)
+assert kp.today(t, seoul, K(2027, 4, 10, 20), P) == {"by": "KMA", "d0": "2027-04-10", "l": {"oak": [3, 4, 2]}}, "pine stays low and is left out"
+assert kp.today(t, {"id": "gwangju", "cc": "KR", "lat": 35.16, "lon": 126.85}, K(2027, 4, 11, 1), P)["l"] == {"oak": [4, 2, None]}
+assert kp.table("k", K(2027, 1, 10, 20), log.append, spring, ps) is None and kp.today(None, seoul, now, P) is None
+
+
+def evening(url, q, timeout=None, tries=None):
+    j = spring(url, {**q, "time": "2027041006"})
+    for r in j["response"]["body"]["items"]["item"]:
+        r.update(date=q["time"], today="", tomorrow="1")
+    return j
+
+
+t = kp.table("k", K(2027, 4, 10, 20), log.append, evening, ps)
+assert t["base"] == "2027041018" and kp.today(t, seoul, K(2027, 4, 10, 21), P)["l"] == {"oak": [3, 2, 2], "pine": [1, 2, 1]}, kp.today(t, seoul, K(2027, 4, 10, 21), P)
+print("kma pollen ok")

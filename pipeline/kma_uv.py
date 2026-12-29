@@ -43,32 +43,41 @@ def issues(now):
     return [(k - dt.timedelta(hours=3 * i)).strftime("%Y%m%d%H") for i in range(4)]
 
 
-def read(key, when, fetch=get_json):
-    """One issue: {area (5 digits): values}, city and district level only. None when it is not out yet."""
-    out, page, seen = {}, 1, 0
+def pages(url, key, when, fetch=get_json):
+    """Every row of one issue, all pages. None when it is not out yet (also outside the season of a seasonal index)."""
+    out, page = [], 1
     while True:
-        j = fetch(URL, {"serviceKey": key, "pageNo": page, "numOfRows": ROWS, "dataType": "JSON", "areaNo": "", "time": when},
+        j = fetch(url, {"serviceKey": key, "pageNo": page, "numOfRows": ROWS, "dataType": "JSON", "areaNo": "", "time": when},
                   timeout=TIMEOUT, tries=2)
         head = j["response"]["header"]
         code = str(head.get("resultCode")).zfill(2)
         if code == "03":
             return None
         if code != "00":
-            raise RuntimeError(f"KMA UV {code} {head.get('resultMsg')}")
+            raise RuntimeError(f"KMA index {code} {head.get('resultMsg')}")
         body = j["response"]["body"]
         rows = (body.get("items") or {}).get("item") or []
-        for r in rows:
-            area = str(r.get("areaNo") or "")
-            if len(area) != 10 or not area.endswith("00000"):
-                continue
-            hs = sorted((int(m.group(1)), r[k]) for k in r for m in [re.fullmatch(r"h(\d+)", k)] if m)
-            vals = [None if v in (None, "", "-") else int(float(v)) for _, v in hs]
-            if [h for h, _ in hs] == list(range(0, 3 * len(hs), 3)) and any(v is not None for v in vals):
-                out[area[:5]] = vals
-        seen += len(rows)
-        if not rows or seen >= int(body.get("totalCount") or 0) or page >= 9:
-            return out or None
+        out += rows
+        if not rows or len(out) >= int(body.get("totalCount") or 0) or page >= 9:
+            return out
         page += 1
+
+
+def district(row):
+    """The 5-digit code of a city or district row; None for a neighbourhood."""
+    area = str(row.get("areaNo") or "")
+    return area[:5] if len(area) == 10 and area.endswith("00000") else None
+
+
+def read(key, when, fetch=get_json):
+    """One issue: {area (5 digits): values}, city and district level only. None when it is not out yet."""
+    out = {}
+    for r in pages(URL, key, when, fetch) or []:
+        hs = sorted((int(m.group(1)), r[k]) for k in r for m in [re.fullmatch(r"h(\d+)", k)] if m)
+        vals = [None if v in (None, "", "-") else int(float(v)) for _, v in hs]
+        if district(r) and [h for h, _ in hs] == list(range(0, 3 * len(hs), 3)) and any(v is not None for v in vals):
+            out[district(r)] = vals
+    return out or None
 
 
 def table(key, now, log=print, fetch=get_json, store=None):
