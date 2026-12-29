@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import bias, cams, ledger, radiation, rainbook, sources
+from . import bias, cams, kma_uv, ledger, radiation, rainbook, sources
 from .common import clean, get_json, haversine_km, iso, parse_iso, utcnow
 
 SITE = Path("site/v1")
@@ -34,6 +34,7 @@ ATTR = {
     "eea": "European Environment Agency (latest data, not yet validated).",
     "MET Norway": "Based on data from MET Norway (CC BY 4.0, api.met.no).",
     "KMA": "자료: 기상청 단기예보 (공공누리 제1유형)",
+    "kma_uv": "자료: 기상청 생활기상지수 자외선지수 (공공누리 제1유형, 공공데이터포털 15085288)",
     "asos": "자료: 기상청 지상(종관, ASOS) 관측 (공공데이터포털 15057210)",
     "khnp": "자료: 한국수력원자력 원자력발전소 실시간 주변 방사선량 (공공데이터포털 15157701)",
     "JMA": "出典：気象庁ホームページ（https://www.jma.go.jp/）を加工して作成",
@@ -284,6 +285,12 @@ def main():
         except Exception as e:  # noqa: BLE001
             notes.append(f"radiation: {clean(e)[:160]}")
     n_kr = 0
+    n_uv, uvt = 0, None  # 2026-12-29: the UV index of Korea as the KMA issues it
+    if kr_key:
+        try:
+            uvt = kma_uv.table(kr_key, now, log=notes.append)
+        except Exception as e:  # noqa: BLE001
+            notes.append(f"kma uv: {clean(e)[:140]}")
     n_cross = {}  # 0.6.5: cities by number of cross-check sources
     by_cc = {}
     for c in cities:
@@ -409,6 +416,8 @@ def main():
             except Exception as e:  # noqa: BLE001
                 notes.append(f"radiation {c['id']}: {clean(e)[:120]}")
         rec.update(air=air, model=model, wx=wx)
+        if c["cc"] == "KR" and uvt:
+            n_uv += kma_uv.put(rec, uvt, now)
         by_cc.setdefault(c["cc"], []).append(rec)
 
     borrow_fits(pending, donors, notes)
@@ -416,6 +425,8 @@ def main():
         notes.append(f"weather kept from the last run in {n_kept} cities (service down)")
     if ak:
         notes.append(f"airkorea grades on {n_kr} Korean cities")
+    if uvt:
+        notes.append(f"kma uv {uvt['base']} on {n_uv} Korean cities")
     notes.append("cross-check: " + ", ".join(f"{n} sources in {v} cities" for n, v in sorted(n_cross.items())))
     ok_air = sum(1 for recs in by_cc.values() for r in recs if r["air"])
     ok_wx = sum(1 for recs in by_cc.values() for r in recs if r["wx"])
@@ -452,6 +463,8 @@ def main():
                     used.add("asos")
             if r.get("rad"):
                 used.add("khnp")
+            if r.get("uv_by"):
+                used.add("kma_uv")
         write(SITE / "c" / f"{cc}.json", {"v": 1, "generated": iso(now), "cc": cc,
                                           "attr": [ATTR[k] for k in ATTR if k in used]
                                           + [f"Station data: {p} via OpenAQ" for p in sorted(providers)],

@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import bias, cams, official as agencies, pollen, sources
+from . import bias, cams, kma_uv, official as agencies, pollen, sources
 from .build import (ATTR, LIVE, POLICY, borrow_fits, choose_air, cross_sources, fit_model, is_airkorea, official,
                     ratios_at_reading, suspect, undamped, write)
 from .common import apparent_temp, clean, get_json, haversine_km, iso, parse_iso, r1, utcnow, vmax, vmin, wmo_from_jma
@@ -325,6 +325,8 @@ def attribution(recs):
             used.add("khnp")
         if r.get("pollen"):
             used.add("pollen")
+        if r.get("uv_by"):
+            used.add("kma_uv")
     names = [] if all(r["cc"] == "KR" for r in recs) else ["Place names: GeoNames (geonames.org, CC BY 4.0)"]
     return [t for k, t in {**ATTR, **ATTR2}.items() if k in used] + [f"Station data: {p} via OpenAQ" for p in sorted(providers)] + names
 
@@ -443,6 +445,14 @@ def main():
     quiet = []
     borrow_fits(pending, donors, quiet)
     notes.append(f"fitted {len(donors)}, borrowed {len(pending) - len(quiet)}, raw model {len(quiet)}")
+
+    try:  # the UV index of Korea as the KMA issues it; the cities of v1 have it from build.py
+        uvt = kma_uv.table(kr_key, now, log=notes.append) if kr_key else None
+        home = [p for p in places if p["cc"] == "KR"]
+        n_uv = sum(1 for p in home if p["id"] in recs and (recs[p["id"]].get("uv_by") or (uvt and kma_uv.put(recs[p["id"]], uvt, now, home))))
+        notes.append(f"kma uv {uvt['base'] if uvt else 'none'} at {n_uv} of {len(home)} Korean places")
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"kma uv: {clean(e)[:140]}")
 
     try:
         air_pollen = pollen.finish(pollen_job, places, log=notes.append)

@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 from pipeline import build, cams, places, sources  # noqa: E402
 from pipeline.common import iso, utcnow  # noqa: E402
+import test_uv  # noqa: E402,F401  the workflows run this file; the UV checks go along with it
 
 H = dt.timedelta(hours=1)
 now = utcnow()
@@ -138,6 +139,8 @@ def agencies_fake(pl, t, store, log=print, **k):  # noqa: E302
     store["uba"] = {"t": iso(t), "rows": {"1": row(berlin, 21.0), "2": row(other, 19.0)}}
     return store
 places.agencies.refresh = agencies_fake
+kst = (top + 9 * H)
+places.kma_uv.table = lambda k, t, log=print, **kw: {"base": (kst - (kst.hour % 3) * H).strftime("%Y%m%d%H"), "areas": {"11000": [2] * 26, "11110": [4] * 26}}
 places.main()
 st = json.loads(Path("site/v2/status.json").read_text())
 assert st["places"] == len(sub) and st["weather"] == len(sub), st
@@ -150,4 +153,8 @@ assert asked == [len(sub)] and de["berlin"][0]["wx"]["temp"] == 1.5 and de["berl
 g = json.loads(next(Path("site/v2/c/KR").glob("*.json")).read_text(encoding="utf-8"))
 gu = [r for f in Path("site/v2/c/KR").glob("*.json") for r in json.loads(f.read_text(encoding="utf-8"))["cities"] if r["id"].startswith("kr-11")]
 assert gu and all(r["wx"]["temp"] == 1.0 and "verify" not in r["wx"] for r in gu), gu[:1]
+uvs = {r["id"]: r for r in gu if r.get("uv_by")}
+assert list(uvs) == ["kr-11110"] and uvs["kr-11110"]["wx"]["uvmax"] == 4 and set(uvs["kr-11110"]["model"]["uv"]) == {4}, uvs
+assert all(r["wx"].get("uvmax") is None and "uv" not in r["model"] for r in gu if r["id"] not in uvs)
+assert any("생활기상지수" in x for f in Path("site/v2/c/KR").glob("*.json") for x in json.loads(f.read_text(encoding="utf-8"))["attr"])
 print("places ok", st["files"], "files", st["bytes"] // st["places"], "bytes a place")

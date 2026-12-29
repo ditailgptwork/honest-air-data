@@ -37,6 +37,7 @@ Data sources and attribution:
 - Place names and positions of v2: GeoNames (geonames.org), CC BY 4.0, some names corrected; Korean districts are our own table (a point near each district office).
 - MET Norway Locationforecast (api.met.no), CC BY 4.0.
 - 기상청 단기예보 조회서비스 (공공누리 제1유형). Official forecasts are relayed as issued.
+- 기상청 생활기상지수 조회서비스, 자외선지수 (공공누리 제1유형, 2026-12-29). The UV index of every Korean place, a value for every third hour, relayed as issued: an hour carries the value of its three-hour slot (`uv_by`: "KMA").
 - 出典：気象庁ホームページ. Official forecasts are relayed as issued.
 - 한국환경공단 에어코리아 (공공누리 제3유형: 출처표시·변경금지). The latest hour of the station shown comes straight from AirKorea's real-time API (data.go.kr 15073861, one call per run for the whole country) when it is at least as new as the OpenAQ copy, with its 1-hour grades as published (`air.kr`: 1 좋음, 2 보통, 3 나쁨, 4 매우나쁨). Values are shown exactly as published and are never used to fit the model or kept in `bias.json`; the forecast for Korean cities stays the raw CAMS model (`calib_fit: false`): the open low-cost sensors nearby read too far from the official monitors (Nov 2026 check over 28 cities: mean |ln| error against AirKorea 0.51 after fitting to them, 0.31 for the raw model).
 - U.S. Geological Survey earthquake feeds.

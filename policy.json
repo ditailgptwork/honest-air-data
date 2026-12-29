@@ -33,6 +33,7 @@
  "KR": {
   "quakes": false,
   "uv": false,
+  "uv_by": "the KMA's own index, passed on as issued (kma_uv.py)",
   "wx_only": "kma",
   "calib_fit": false,
   "note": "지진관측법 §16: only KMA announces quake observations; 기상법 §17: weather only as KMA issues it (no other source, no own UV outlook); PM outlooks stay (2026-11-09 review); calib_fit:false (2026-11-09): the open low-cost sensors here read far from the official monitors (28 cities, mean |ln| error vs AirKorea 0.51 after fitting, 0.31 raw), so the PM outlook stays the raw CAMS model"
