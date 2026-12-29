@@ -58,7 +58,10 @@ assert val("11") == 0 and val("11110") == 1 and val("4111") == 0 and val("5111")
 seoul = {"id": "seoul", "cc": "KR", "lat": 37.57, "lon": 126.98}
 gijang = {"id": "kr-26710", "cc": "KR", "lat": 35.24, "lon": 129.22}
 town = {"id": "kr-x99", "cc": "KR", "lat": 35.30, "lon": 129.20}
-assert uv.code_of(town, [seoul, gijang, town]) == "26710" and uv.code_of({**town, "lat": 33.0}, [seoul, gijang]) is None
+assert uv.codes_of(town, [seoul, gijang, town]) == ["26710"] and uv.codes_of({**town, "lat": 33.0}, [seoul, gijang]) == []
+assert uv.codes_of(gijang, [seoul, gijang, town]) == ["26710"]
+merged = {"base": "2026122918", "areas": {"12240": [7], "12110": [8], "12870": [9], "12000": [1]}}
+assert [uv.values_of(merged, c) for c in ("29", "4611", "46910", "29110", "46")] == [[7], [8], [9], None, None], "Gwangju and Jeonnam by their new codes"
 t = {**t, "base": "2026122918"}
 v = uv.values_of(t, "11")
 assert uv.hourly(t, v, now.replace(minute=0), 24) == [0] * 13 + [1] * 3 + [3] * 3 + [2] * 3 + [0] * 2, uv.hourly(t, v, now.replace(minute=0), 24)
@@ -74,6 +77,8 @@ r2 = {**seoul, "model": None, "wx": None}
 assert uv.put(r2, t, now) and r2["model"] is None and r2["wx"] is None
 assert not uv.put({**seoul, "id": "kr-99999", "model": m, "wx": w}, t, now)
 P = [p for p in json.loads(Path("places.json").read_text(encoding="utf-8")) if p["cc"] == "KR"]
-none = [p["id"] for p in P if not uv.code_of(p, P)]
-assert len(none) <= 2, none
-print("uv ok", len(P), "places, without a code:", none)
+none = [p["id"] for p in P if not uv.codes_of(p, P)]
+assert not none, none
+old = [c for p in P for c in uv.codes_of(p, P)[:1] if c[:2] in ("29", "46") and c not in uv.MOVED]
+assert not old, old
+print("uv ok", len(P), "places")

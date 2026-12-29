@@ -505,6 +505,8 @@ def main():
             who[l["provider"]["name"]] = who.get(l["provider"]["name"], 0) + 1
         write(SITE2 / "who.json", {"usable": who, "skipped": sources.UNLISTED, "held": sources.HELD, "all": S.census})
         write(SITE2 / "pairs.json", pairs)
+    if os.environ.get("V2_DEBUG") and kr_key and kma_uv.STORE.exists():  # test runs: which areas the KMA lists
+        write(SITE2 / "uv_areas.json", {k: v[5] for k, v in sorted(load(kma_uv.STORE, {}).get("areas", {}).items())})
     print(json.dumps(status, ensure_ascii=False))
     if len(recs) < 0.9 * len(places):
         sys.exit("too few places")

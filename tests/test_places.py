@@ -154,7 +154,7 @@ g = json.loads(next(Path("site/v2/c/KR").glob("*.json")).read_text(encoding="utf
 gu = [r for f in Path("site/v2/c/KR").glob("*.json") for r in json.loads(f.read_text(encoding="utf-8"))["cities"] if r["id"].startswith("kr-11")]
 assert gu and all(r["wx"]["temp"] == 1.0 and "verify" not in r["wx"] for r in gu), gu[:1]
 uvs = {r["id"]: r for r in gu if r.get("uv_by")}
-assert list(uvs) == ["kr-11110"] and uvs["kr-11110"]["wx"]["uvmax"] == 4 and set(uvs["kr-11110"]["model"]["uv"]) == {4}, uvs
-assert all(r["wx"].get("uvmax") is None and "uv" not in r["model"] for r in gu if r["id"] not in uvs)
+assert uvs["kr-11110"]["wx"]["uvmax"] == 4 and set(uvs["kr-11110"]["model"]["uv"]) == {4}, uvs
+assert {r["wx"]["uvmax"] for r in uvs.values()} <= {2, 4} and len(uvs) > 1, "a district the table does not hold takes the nearest one"
 assert any("생활기상지수" in x for f in Path("site/v2/c/KR").glob("*.json") for x in json.loads(f.read_text(encoding="utf-8"))["attr"])
 print("places ok", st["files"], "files", st["bytes"] // st["places"], "bytes a place")

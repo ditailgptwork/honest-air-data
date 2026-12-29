@@ -23,7 +23,16 @@ CODE = {"seoul": "11", "busan": "26", "daegu": "27", "incheon": "28", "gwangju":
         "cheongju": "4311", "chungju": "4313", "cheonan": "4413", "mokpo": "4611", "yeosu": "4613", "pohang": "4711",
         "andong": "4717", "changwon": "4812", "jinju": "4817", "jeju": "5011", "chuncheon": "5111", "wonju": "5113",
         "gangneung": "5115", "jeonju": "5211", "gunsan": "5213",
-        "kr-x29": "28720", "kr-x30": "28720", "kr-x31": "28720"}  # Baengnyeong, Yeonpyeong, Deokjeok: Ongjin county
+        "kr-x29": "28720", "kr-x30": "28720", "kr-x31": "28720",  # Baengnyeong, Yeonpyeong, Deokjeok: Ongjin county
+        # Incheon's districts since 2026-07-01: Yeongjong, Seohae (Cheongna), Geomdan, Jemulpo; Songdo is in Yeonsu
+        "kr-x18": "28155", "kr-x19": "28275", "kr-x20": "28290", "kr-x21": "28125", "kr-x22": "28185"}
+# Gwangju and Jeonnam became one 전남광주통합특별시 on 2026-07-01 and the KMA lists only the new codes. Gwangju as a city: the
+# district its city hall stands in.
+MOVED = {"29": "12240", "29110": "12210", "29140": "12240", "29155": "12270", "29170": "12300", "29200": "12330",
+         "4611": "12110", "4613": "12130", "46150": "12150", "46170": "12170", "46230": "12190", "46710": "12710",
+         "46720": "12720", "46730": "12730", "46770": "12740", "46780": "12750", "46790": "12760", "46800": "12770",
+         "46810": "12780", "46820": "12790", "46830": "12800", "46840": "12810", "46860": "12820", "46870": "12830",
+         "46880": "12840", "46890": "12850", "46900": "12860", "46910": "12870"}
 RENAMED = {"51": "42", "52": "45"}  # 강원 and 전북 got new codes in 2023 and 2024; the table may still hold the old ones
 
 
@@ -87,15 +96,13 @@ def table(key, now, log=print, fetch=get_json, store=None):
     return kept if kept.get("base") in want else None
 
 
-def code_of(place, places=()):
-    """The administrative code of a place: its own, else that of the nearest place that has one."""
+def codes_of(place, places=()):
+    """The administrative codes to look a place up by: its own, then that of the nearest place that has one."""
     own = lambda p: CODE.get(p["id"]) or (p["id"][3:] if re.fullmatch(r"kr-\d{5}", p["id"]) else None)  # noqa: E731
-    c = own(place)
-    if c:
-        return c
-    near = [(haversine_km(place["lat"], place["lon"], p["lat"], p["lon"]), own(p)) for p in places if p["cc"] == "KR" and own(p)]
+    near = [(haversine_km(place["lat"], place["lon"], p["lat"], p["lon"]), own(p)) for p in places
+            if "lat" in place and p["cc"] == "KR" and p["id"] != place["id"] and own(p)]
     d, c = min(near, default=(999.0, None))
-    return c if d <= 25 else None
+    return [x for x in (own(place), c if d <= 25 else None) if x]
 
 
 def values_of(tab, code):
@@ -103,7 +110,7 @@ def values_of(tab, code):
     if not tab or not code:
         return None
     areas = tab["areas"]
-    for c in (code, RENAMED.get(code[:2], "") + code[2:] if code[:2] in RENAMED else None):
+    for c in (code, MOVED.get(code), RENAMED.get(code[:2], "") + code[2:] if code[:2] in RENAMED else None):
         if not c:
             continue
         if c.ljust(5, "0") in areas:
@@ -126,7 +133,7 @@ def hourly(tab, vals, t0, n):
 
 def put(rec, tab, now, places=()):
     """Sets the UV of a Korean record: the hourly line beside the outlook, and the day's highest beside the weather."""
-    vals = values_of(tab, code_of(rec, places))
+    vals = next((v for v in (values_of(tab, c) for c in codes_of(rec, places)) if v), None)
     if not vals:
         return False
     top = now.replace(minute=0, second=0, microsecond=0)
