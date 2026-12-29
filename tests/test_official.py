@@ -148,6 +148,9 @@ gone = S.add("uba", R["uba"], "UBA", "Data licence Germany - attribution 2.0")
 got = S.pick(52.52, 13.405)
 assert gone == 1 and 2 not in S.locs and got["provider"] == "UBA" and got["monitor"] and got["pm25"] == 6.0 and got["fit_ok"] and got["near"] == [2.0], got
 assert got["station"] == "Berlin Neukölln Nansenstr." and got["licence"].startswith("Data licence Germany") and 2.4 < got["age_h"] < 2.5
+from pipeline.places import side_by_side  # noqa: E402
+pair = side_by_side(S, [{"cc": "DE", "lat": 52.5, "lon": 13.4, "wx": {"hum": 90, "temp": 3.0}}, {"cc": "PL", "lat": 52.2, "lon": 14.5, "wx": None}], now)
+assert len(pair) == 1 and pair[0][:2] == ["DE", "UBA"] and pair[0][4] == 6.0 and pair[0][6:9] == ["AirGradient", 1, 2.0] and pair[0][11:] == [90, 3.0], pair
 assert o.key_of("ČHMÚ") == "chmi" and o.key_of("AirNow") is None and set(o.ATTR) == set(o.AGENCIES)
 assert all(t.startswith("Official stations: ") and " (" in t for t in o.ATTR.values()), "the share card reads the name before the bracket"
 print("official ok")

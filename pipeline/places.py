@@ -246,6 +246,36 @@ def record(p, now, cache, S, wx, ak, akfc, hist, donors, pending, count):
     return rec
 
 
+def side_by_side(S, recs, now, reach_km=5.0, fresh_h=3.0):
+    """Test runs only: reference monitors and the low-cost sensors within reach at about the same hour, with the humidity
+    and temperature of the closest place. What a correction of the sensors is measured with."""
+    grid = {}
+    for r in recs:
+        if (r.get("wx") or {}).get("hum") is not None:
+            grid.setdefault((math.floor(r["lat"]), math.floor(r["lon"])), []).append(r)
+
+    def read(loc, d):
+        rows = S.vals.get(loc["id"])
+        return rows and sources._reading({"results": rows}, loc, {x["id"]: x["parameter"] for x in loc["sensors"]}, d, now, fresh_h, fresh_h)
+
+    out = []
+    for loc in list(S.locs.values()):
+        if not loc["isMonitor"]:
+            continue
+        a = read(loc, 0.0)
+        if not a:
+            continue
+        la, lo = loc["coordinates"]["latitude"], loc["coordinates"]["longitude"]
+        by = [r for i in (-1, 0, 1) for j in (-1, 0, 1) for r in grid.get((math.floor(la) + i, math.floor(lo) + j), ())]
+        w = min(by, key=lambda r: haversine_km(la, lo, r["lat"], r["lon"]), default=None)
+        for d, near in S.near(la, lo, reach_km):
+            b = None if near["isMonitor"] else read(near, d)
+            if b:
+                out.append([w["cc"] if w else "", a["provider"], round(la, 3), round(lo, 3), a["pm25"], a["at"], b["provider"], near["id"], b["pm25"], b["at"],
+                            round(d, 1), w["wx"]["hum"] if w else None, w["wx"]["temp"] if w else None])
+    return out
+
+
 def attribution(recs):
     used, providers = set(), set()
     for r in recs:
@@ -436,6 +466,7 @@ def main():
         for l in S.locs.values():
             who[l["provider"]["name"]] = who.get(l["provider"]["name"], 0) + 1
         write(SITE2 / "who.json", {"usable": who, "skipped": sources.UNLISTED, "held": sources.HELD, "all": S.census})
+        write(SITE2 / "pairs.json", side_by_side(S, recs.values(), now))
     print(json.dumps(status, ensure_ascii=False))
     if len(recs) < 0.9 * len(places):
         sys.exit("too few places")
