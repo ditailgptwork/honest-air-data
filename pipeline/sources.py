@@ -192,6 +192,29 @@ def openaq_nearest(lat, lon, key, radius_m=25000, max_age_h=CALIB_H, fresh_h=FRE
     return pick
 
 
+# AirGradient's readings come to OpenAQ already corrected for damp air, and in clean, damp air that takes too much away:
+# 411 of them within 5 km of an official monitor on 2026-12-29 (humidity 60 % and more, reading under 9) read 1.4 where
+# the monitors read 5.8, less than a third in the median. In dry air, and above 9, they agreed (India x0.9, Japan x0.9).
+# The line below was fitted to those pairs; its geometric mean with the raw model came closest to the monitors (median
+# factor 1.4 either way, against 3.2 as published). A value got this way is never shown as a measurement: the app says
+# "model corrected with a reading" and names the sensor with the number it published.
+DAMP_HUM, DAMP_TOP = 60.0, 9.0
+
+
+def damp_value(obs, hum, base=None):
+    """What a low AirGradient reading in damp air most likely stands for, or None when it needs no change.
+    hum: relative humidity at the place; base: the raw model at the hour of the reading."""
+    v = (obs or {}).get("pm25")
+    if v is None or hum is None or obs.get("monitor") or (obs.get("provider") or "").strip().lower() != "airgradient":
+        return None
+    if hum < DAMP_HUM or v >= DAMP_TOP:
+        return None
+    up = 4.97 + 0.512 * v - 0.023 * (hum - 50.0)
+    if base and base > 0:
+        up = math.sqrt(up * base)
+    return round(up, 1) if up > v else None
+
+
 def _reading(lj, loc, sensors, d, now, max_age_h, fresh_h):
     vals = {}
     for r in lj.get("results", []):

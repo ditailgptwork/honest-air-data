@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import bias, cams, official as agencies, pollen, sources
 from .build import (ATTR, LIVE, POLICY, borrow_fits, choose_air, cross_sources, fit_model, is_airkorea, official,
-                    ratios_at_reading, suspect, write)
+                    ratios_at_reading, suspect, undamped, write)
 from .common import apparent_temp, clean, get_json, haversine_km, iso, parse_iso, r1, utcnow, vmax, vmin, wmo_from_jma
 from .stations import Stations
 
@@ -211,15 +211,20 @@ def record(p, now, cache, S, wx, ak, akfc, hist, donors, pending, count):
         obs = S.pick(p["lat"], p["lon"], only, radius_km=FAR_KM)
     calib = obs.pop("calib", None) if obs else None
     near = obs.pop("near", []) if obs else []
+    damp = False
     if model and obs:
         calib_ok = pol.get("calib_fit", True)
         src = obs if obs.get("fit_ok", True) else (calib if calib_ok else None)
+        up = undamped(src, wx, model, cache, p["id"])
+        if up:
+            count["damp"] = count.get("damp", 0) + 1
+            damp, src, near = src is obs, up, []
         if src:
             ratios = ratios_at_reading(model, src, cache, p["id"])
             if suspect(src, ratios) and not agreed(src, near):
                 count["suspect"] = count.get("suspect", 0) + 1
-                if src is obs:
-                    obs = None
+                if src is obs or damp:
+                    obs, damp = None, False
             else:
                 bias.add(hist, p["id"], src["at"], ratios, now)
                 fit_model(model, src, ratios, bias.steady(hist, p["id"], now))
@@ -232,7 +237,7 @@ def record(p, now, cache, S, wx, ak, akfc, hist, donors, pending, count):
         if model and pol.get("model_now") and model.get("pm25"):
             now_only = {"pm25": model["pm25"][:1], "pm10": (model.get("pm10") or [None])[:1], "t0": model["t0"]}
         model = None
-    air = choose_air(model or now_only, obs)
+    air = choose_air(model or now_only, obs, damp=damp)
     if ak and air and air.get("src") == "station" and is_airkorea(air.get("provider")):
         count["official"] = count.get("official", 0) + official(air, ak.get(air.get("station")), now)
     cross = cross_sources(air, cache, p["id"], calib, pol, limits)
@@ -246,9 +251,25 @@ def record(p, now, cache, S, wx, ak, akfc, hist, donors, pending, count):
     return rec
 
 
+def sensor_check(pairs):
+    """One line for status.json: how the AirGradient sensors beside official monitors read this hour, as published and
+    after sources.damp_value. When the second number leaves 1 for long, the line in sources.py needs fitting again."""
+    mid = lambda x: sorted(x)[len(x) // 2] if x else None  # noqa: E731
+    low, low2, rest = [], [], []
+    for r in pairs:
+        if r[6] != "AirGradient" or r[11] is None or r[4] < 1:
+            continue
+        up = sources.damp_value({"pm25": r[8], "provider": r[6]}, r[11])
+        (low if up else rest).append(r[8] / r[4])
+        if up:
+            low2.append(up / r[4])
+    show = lambda x: "-" if not x else f"x{mid(x):.2f}"  # noqa: E731
+    return f"sensors beside monitors: {len(low)} low in damp air read {show(low)}, corrected {show(low2)}; {len(rest)} others {show(rest)}"
+
+
 def side_by_side(S, recs, now, reach_km=5.0, fresh_h=3.0):
-    """Test runs only: reference monitors and the low-cost sensors within reach at about the same hour, with the humidity
-    and temperature of the closest place. What a correction of the sensors is measured with."""
+    """Reference monitors and the low-cost sensors within reach at about the same hour, with the humidity and
+    temperature of the closest place. What a correction of the sensors is measured with."""
     grid = {}
     for r in recs:
         if (r.get("wx") or {}).get("hum") is not None:
@@ -456,6 +477,13 @@ def main():
         c[0] += 1
         c[1] += s == "station"
         c[2] += bool(r.get("wx"))
+    pairs = []
+    if S:
+        try:
+            pairs = side_by_side(S, recs.values(), now)
+            notes.append(sensor_check(pairs))
+        except Exception as e:  # noqa: BLE001
+            notes.append(f"sensors beside monitors: {clean(e)[:120]}")
     status = {"v": 2, "generated": iso(now), "places": len(recs), "files": len(groups), "bytes": size, "air": src,
               "weather": sum(1 for r in recs.values() if r.get("wx")), "pollen": with_pollen, "count": count, "seconds": round(time.time() - t_start),
               "by_cc": by_cc, "notes": notes[:40]}
@@ -466,7 +494,7 @@ def main():
         for l in S.locs.values():
             who[l["provider"]["name"]] = who.get(l["provider"]["name"], 0) + 1
         write(SITE2 / "who.json", {"usable": who, "skipped": sources.UNLISTED, "held": sources.HELD, "all": S.census})
-        write(SITE2 / "pairs.json", side_by_side(S, recs.values(), now))
+        write(SITE2 / "pairs.json", pairs)
     print(json.dumps(status, ensure_ascii=False))
     if len(recs) < 0.9 * len(places):
         sys.exit("too few places")

@@ -105,6 +105,16 @@ def fit_model(model, obs, ratios, steady=None, tau_h=12.0, lo=0.1, hi=10.0):
         model.setdefault("steady_f", {})[k] = round(math.exp(ls), 2)
 
 
+def undamped(obs, wx, model, cache, city_id):
+    """A copy of a damp low-cost reading with the value it most likely stands for, or None (sources.damp_value)."""
+    if not obs or not model:
+        return None
+    t = parse_iso(obs["at"]) if obs.get("at") else parse_iso(model["t0"])
+    base = cams.value_at(cache, city_id, "pm25", t) if cache else None
+    v = sources.damp_value(obs, (wx or {}).get("hum"), base or (model.get("pm25") or [None])[0])
+    return None if v is None else {**{k: x for k, x in obs.items() if k != "pm10"}, "pm25": v}
+
+
 def suspect(obs, ratios):
     """A low-cost sensor reading that looks like a fault rather than the air.
 
@@ -134,14 +144,16 @@ def official(air, row, now):
     return False
 
 
-def choose_air(model, obs, fresh_h=sources.FRESH_H):
+def choose_air(model, obs, fresh_h=sources.FRESH_H, damp=False):
     """What the app shows as the air now.
 
     station: a reading within fresh_h, shown as measured.
     fit:     the model at this hour after fitting it to an older reading (ref).
     model:   the raw model, no usable station.
-    An older reading with no model at all is still shown as measured, with its time."""
-    if obs and (obs.get("age_h", 0) <= fresh_h or not obs.get("fit_ok", True)):
+    An older reading with no model at all is still shown as measured, with its time.
+    damp: the model was fitted to what a low-cost reading in damp air stands for (undamped), so it is shown as a fit
+    even while the reading is fresh; ref keeps the number the sensor published."""
+    if obs and not (damp and model and model.get("pm25")) and (obs.get("age_h", 0) <= fresh_h or not obs.get("fit_ok", True)):
         return obs  # a no-derivatives reading is never mixed into the model: shown as is, with its time
     if model and model.get("pm25"):
         air = {"src": "fit" if obs else "model", "pm25": model["pm25"][0],
@@ -286,59 +298,7 @@ def main():
         model = cams.series_from(cache, c["id"], now, hours=30)  # 30 h: the app shows 24 from the hour it opens
         if model and pol.get("uv") is False:
             model.pop("uv", None)  # no own UV outlook here (policy.json)
-        obs = None
-        if oa_key:
-            try:
-                obs = sources.openaq_nearest(c["lat"], c["lon"], oa_key, monitors_only=bool(pol.get("monitors_only")))
-                if obs is None:
-                    notes.append(f"no station {c['id']}: {dict(sources.LAST_DEBUG)}")
-            except Exception as e:  # noqa: BLE001
-                errors.append(f"openaq {c['id']}: {clean(e)}")
-            time.sleep(1.1)
-        calib = obs.pop("calib", None) if obs else None
-        if model and obs:
-            # The model is fitted to the shown reading, or, when that one may not be
-            # changed (AirKorea), to another open station nearby, unless policy.json says
-            # the open sensors of that country read too far from its official monitors
-            # (calib_fit: false); then the outlook stays the raw model.
-            calib_ok = pol.get("calib_fit", True)
-            src = obs if obs.get("fit_ok", True) else (calib if calib_ok else None)
-            if src:
-                ratios = ratios_at_reading(model, src, cache, c["id"])
-                if suspect(src, ratios):
-                    notes.append(f"suspect sensor {c['id']}: {src.get('station')} pm25 {src.get('pm25')}, "
-                                 f"{round(ratios['pm25'], 2)} x model")
-                    if src is obs:
-                        obs = None
-                else:
-                    bias.add(hist, c["id"], src["at"], ratios, now)
-                    fit_model(model, src, ratios, bias.steady(hist, c["id"], now))
-                    model["fit_by"] = {k: src.get(k) for k in ("station", "provider", "dist_km")}
-                    donors.append((c, model))
-                    if "forecast" not in limits:
-                        try:
-                            ledger.verify(led, c["id"], src, now)
-                            ledger.snapshot(led, c, model, src, (cache or {}).get("base"), now)
-                        except Exception as e:  # noqa: BLE001
-                            notes.append(f"ledger {c['id']}: {clean(e)[:120]}")
-            elif calib_ok:
-                pending.append((c, model))
-        now_only = None
-        if "forecast" in limits:
-            if model and pol.get("model_now") and model.get("pm25"):
-                # 0.7 (policy model_now): this hour's raw model value stands in when no station reads (labelled as
-                # the model in the app); the outlook itself is never published here
-                now_only = {"pm25": model["pm25"][:1], "pm10": (model.get("pm10") or [None])[:1], "t0": model["t0"]}
-            model = None  # forecasts need a local licence here (policy.json); show readings only
-        air = choose_air(model or now_only, obs)
-        if ak and air and air.get("src") == "station" and is_airkorea(air.get("provider")):
-            n_kr += official(air, ak.get(air.get("station")), now)
-        if air and air.get("src") == "fit":
-            notes.append(f"fit only {c['id']}: {obs.get('station')} read {obs.get('age_h')} h ago")
-        cross = cross_sources(air, cache, c["id"], calib, pol, limits)
-        if cross:
-            rec["cross"] = cross
-            n_cross[len(cross)] = n_cross.get(len(cross), 0) + 1
+        # the weather first: how damp the air is decides what a low-cost reading stands for
         wx = None
         try:
             if "weather" in limits or (pol.get("wx_only") and c["wx"] != pol["wx_only"]):
@@ -366,6 +326,64 @@ def main():
                 time.sleep(0.2)
             except Exception as e:  # noqa: BLE001
                 errors.append(f"wx {c['id']}: {clean(e)}")
+        obs = None
+        if oa_key:
+            try:
+                obs = sources.openaq_nearest(c["lat"], c["lon"], oa_key, monitors_only=bool(pol.get("monitors_only")))
+                if obs is None:
+                    notes.append(f"no station {c['id']}: {dict(sources.LAST_DEBUG)}")
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"openaq {c['id']}: {clean(e)}")
+            time.sleep(1.1)
+        calib = obs.pop("calib", None) if obs else None
+        damp = False
+        if model and obs:
+            # The model is fitted to the shown reading, or, when that one may not be
+            # changed (AirKorea), to another open station nearby, unless policy.json says
+            # the open sensors of that country read too far from its official monitors
+            # (calib_fit: false); then the outlook stays the raw model.
+            calib_ok = pol.get("calib_fit", True)
+            src = obs if obs.get("fit_ok", True) else (calib if calib_ok else None)
+            up = undamped(src, wx, model, cache, c["id"])
+            if up:
+                notes.append(f"damp sensor {c['id']}: {src.get('station')} {src['pm25']} stands for {up['pm25']}")
+                damp, src = src is obs, up
+            if src:
+                ratios = ratios_at_reading(model, src, cache, c["id"])
+                if suspect(src, ratios):
+                    notes.append(f"suspect sensor {c['id']}: {src.get('station')} pm25 {src.get('pm25')}, "
+                                 f"{round(ratios['pm25'], 2)} x model")
+                    if src is obs or damp:
+                        obs, damp = None, False
+                else:
+                    bias.add(hist, c["id"], src["at"], ratios, now)
+                    fit_model(model, src, ratios, bias.steady(hist, c["id"], now))
+                    model["fit_by"] = {k: src.get(k) for k in ("station", "provider", "dist_km")}
+                    donors.append((c, model))
+                    if "forecast" not in limits and not up:  # the ledger judges forecasts by readings as published
+                        try:
+                            ledger.verify(led, c["id"], src, now)
+                            ledger.snapshot(led, c, model, src, (cache or {}).get("base"), now)
+                        except Exception as e:  # noqa: BLE001
+                            notes.append(f"ledger {c['id']}: {clean(e)[:120]}")
+            elif calib_ok:
+                pending.append((c, model))
+        now_only = None
+        if "forecast" in limits:
+            if model and pol.get("model_now") and model.get("pm25"):
+                # 0.7 (policy model_now): this hour's raw model value stands in when no station reads (labelled as
+                # the model in the app); the outlook itself is never published here
+                now_only = {"pm25": model["pm25"][:1], "pm10": (model.get("pm10") or [None])[:1], "t0": model["t0"]}
+            model = None  # forecasts need a local licence here (policy.json); show readings only
+        air = choose_air(model or now_only, obs, damp=damp)
+        if ak and air and air.get("src") == "station" and is_airkorea(air.get("provider")):
+            n_kr += official(air, ak.get(air.get("station")), now)
+        if air and air.get("src") == "fit":
+            notes.append(f"fit only {c['id']}: {obs.get('station')} read {obs.get('age_h')} h ago")
+        cross = cross_sources(air, cache, c["id"], calib, pol, limits)
+        if cross:
+            rec["cross"] = cross
+            n_cross[len(cross)] = n_cross.get(len(cross), 0) + 1
         if wx is not None:
             uv = (model or {}).get("uv") or []
             if pol.get("uv") is False:

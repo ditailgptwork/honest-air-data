@@ -151,6 +151,23 @@ assert got["station"] == "Berlin Neukölln Nansenstr." and got["licence"].starts
 from pipeline.places import side_by_side  # noqa: E402
 pair = side_by_side(S, [{"cc": "DE", "lat": 52.5, "lon": 13.4, "wx": {"hum": 90, "temp": 3.0}}, {"cc": "PL", "lat": 52.2, "lon": 14.5, "wx": None}], now)
 assert len(pair) == 1 and pair[0][:2] == ["DE", "UBA"] and pair[0][4] == 6.0 and pair[0][6:9] == ["AirGradient", 1, 2.0] and pair[0][11:] == [90, 3.0], pair
+
+# a low AirGradient reading in damp air stands for more; nothing else is touched
+from pipeline import build  # noqa: E402
+from pipeline.places import sensor_check  # noqa: E402
+ag1 = {"src": "station", "station": "balcony", "dist_km": 1.2, "provider": "AirGradient", "monitor": False, "fit_ok": True, "at": iso(now), "age_h": 0.2, "pm25": 1.4, "pm10": 2.0}
+assert sources.damp_value(ag1, 80) == 5.0 and sources.damp_value(ag1, 80, 7.0) == 5.9
+for same in ({**ag1, "monitor": True}, {**ag1, "provider": "Clarity"}, {**ag1, "pm25": 9.0}, {**ag1, "pm25": None}, None):
+    assert sources.damp_value(same, 80) is None
+assert sources.damp_value(ag1, 59) is None and sources.damp_value(ag1, None) is None and sources.damp_value({**ag1, "pm25": 8.9}, 95) is None
+mod = {"t0": iso(now), "pm25": [7.0, 8.0], "pm10": [10.0, 11.0]}
+up = build.undamped(ag1, {"hum": 80}, mod, None, "x")
+assert up["pm25"] == 5.9 and "pm10" not in up and ag1["pm25"] == 1.4 and build.undamped(ag1, None, mod, None, "x") is None
+build.fit_model(mod, up, build.ratios_at_reading(mod, up, None, "x"))
+shown = build.choose_air(mod, ag1, damp=True)
+assert shown["src"] == "fit" and abs(shown["pm25"] - 5.9) < 0.11 and shown["ref"]["pm25"] == 1.4 and shown["ref"]["station"] == "balcony", shown
+assert build.choose_air(None, ag1, damp=True) is ag1 and build.choose_air(mod, ag1) is ag1
+assert sensor_check(pair + [["DE", "UBA", 0, 0, 6.0, "", "AirGradient", 2, 20.0, "", 1.0, 50, 9.0]]).startswith("sensors beside monitors: 1 low in damp air read x0.33, corrected x0.8")
 assert o.key_of("ČHMÚ") == "chmi" and o.key_of("AirNow") is None and set(o.ATTR) == set(o.AGENCIES)
 assert all(t.startswith("Official stations: ") and " (" in t for t in o.ATTR.values()), "the share card reads the name before the bracket"
 print("official ok")
