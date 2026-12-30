@@ -72,6 +72,7 @@ jobs:
       - run: python tests/test_places.py
       - run: python tests/test_pollen.py
       - run: python tests/test_official.py
+      - run: python tests/test_kafun.py
       - uses: actions/cache/restore@v5
         with:
           path: cache

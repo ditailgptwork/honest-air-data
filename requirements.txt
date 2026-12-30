@@ -5,3 +5,4 @@ eccodes>=2.38
 xarray>=2024.1
 numpy>=1.26
 netCDF4>=1.7
+pdfplumber>=0.11

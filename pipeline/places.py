@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import bias, cams, kma_pollen, kma_uv, official as agencies, pollen, sources
+from . import bias, cams, kafun, kma_pollen, kma_uv, official as agencies, pollen, sources
 from .build import (ATTR, LIVE, POLICY, borrow_fits, choose_air, cross_sources, fit_model, is_airkorea, official,
                     ratios_at_reading, suspect, undamped, write)
 from .common import apparent_temp, clean, get_json, haversine_km, iso, parse_iso, r1, utcnow, vmax, vmin, wmo_from_jma
@@ -37,6 +37,7 @@ ATTR2 = {
     "moenv": "環境部 (Ministry of Environment), 空氣品質指標(AQI), Open Government Data License 1.0: https://data.gov.tw/license",
     "hkepd": "Environmental Protection Department, HKSAR Government, via DATA.GOV.HK (https://data.gov.hk/en/terms-and-conditions)",
     **agencies.ATTR,
+    "kafun": kafun.ATTR,
     "pollen": f"Pollen: contains modified Copernicus Atmosphere Monitoring Service information {utcnow().year} (CAMS European air "
               "quality forecasts, CC BY 4.0). A model forecast that CAMS calls experimental, not a pollen count. Levels after "
               "MeteoSwiss (olive: Spanish Aerobiology Network).",
@@ -327,6 +328,8 @@ def attribution(recs):
             used.add("kma_pollen" if r["pollen"].get("by") == "KMA" else "pollen")
         if r.get("uv_by"):
             used.add("kma_uv")
+        if r.get("polcal"):
+            used.add("kafun")
     names = [] if all(r["cc"] == "KR" for r in recs) else ["Place names: GeoNames (geonames.org, CC BY 4.0)"]
     return [t for k, t in {**ATTR, **ATTR2}.items() if k in used] + [f"Station data: {p} via OpenAQ" for p in sorted(providers)] + names
 
@@ -470,6 +473,22 @@ def main():
         if have:
             recs[p["id"]] = {**r, "pollen": have}
             with_pollen += 1
+    try:  # Japan: the pollen year as counted, with this year's last count while the season runs
+        home = [p for p in places if p["cc"] == "JP" and p["id"] in recs]
+        try:
+            points = jma_points(now)["points"] if home else []
+        except Exception as e:  # noqa: BLE001
+            points = []
+            notes.append(f"jma points: {clean(e)[:90]}")
+        last, n_cal = kafun.counts(now, log=notes.append) if home else {}, 0
+        for p in home:
+            b = kafun.block(p, now, points, last)
+            if b:
+                recs[p["id"]] = {**recs[p["id"]], "polcal": b}
+                n_cal += 1
+        notes.append(f"kafun: the pollen year at {n_cal} of {len(home)} Japanese places")
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"kafun: {clean(e)[:140]}")
 
     groups = {}
     for p in places:
