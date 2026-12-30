@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"KW","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"al-ahmadi","name":"Al Ahmadi","lat":29.08,"lon":48.08,"cc":"KW","tz":"Asia/Kuwait","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":57.1,"pm10":175.3,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

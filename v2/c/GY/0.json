@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"GY","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"georgetown","name":"Georgetown","lat":6.8,"lon":-58.16,"cc":"GY","tz":"America/Guyana","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":7.7,"pm10":12.9,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"NC","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"noumea","name":"Nouméa","lat":-22.27,"lon":166.45,"cc":"NC","tz":"Pacific/Noumea","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":4.6,"pm10":7.4,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

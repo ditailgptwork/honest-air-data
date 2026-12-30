@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"BZ","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"belize-city","name":"Belize City","lat":17.5,"lon":-88.2,"cc":"BZ","tz":"America/Belize","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":7.7,"pm10":10.3,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

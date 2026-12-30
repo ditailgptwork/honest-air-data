@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"DJ","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"djibouti","name":"Djibouti","lat":11.59,"lon":43.15,"cc":"DJ","tz":"Africa/Djibouti","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":12.1,"pm10":20.3,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

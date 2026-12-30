@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"BN","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"bandar-seri-begawan","name":"Bandar Seri Begawan","lat":4.89,"lon":114.94,"cc":"BN","tz":"Asia/Brunei","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":7.3,"pm10":9.3,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"ME","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"podgorica","name":"Podgorica","lat":42.44,"lon":19.26,"cc":"ME","tz":"Europe/Podgorica","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":28.2,"pm10":28.8,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

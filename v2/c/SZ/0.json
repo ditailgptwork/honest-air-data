@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"SZ","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"manzini","name":"Manzini","lat":-26.5,"lon":31.38,"cc":"SZ","tz":"Africa/Mbabane","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":17.7,"pm10":18.4,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

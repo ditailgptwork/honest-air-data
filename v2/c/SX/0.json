@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"SX","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"philipsburg","name":"Philipsburg","lat":18.03,"lon":-63.05,"cc":"SX","tz":"America/Lower_Princes","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":5.5,"pm10":9.5,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

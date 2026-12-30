@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"KN","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"basseterre","name":"Basseterre","lat":17.3,"lon":-62.72,"cc":"KN","tz":"America/St_Kitts","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":5.3,"pm10":8.8,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

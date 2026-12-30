@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"TV","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"funafuti","name":"Funafuti","lat":-8.52,"lon":179.19,"cc":"TV","tz":"Pacific/Funafuti","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":2.3,"pm10":4.0,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

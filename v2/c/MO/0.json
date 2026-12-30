@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"MO","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"macau","name":"Macau","lat":22.2,"lon":113.55,"cc":"MO","tz":"Asia/Macau","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":28.1,"pm10":34.6,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

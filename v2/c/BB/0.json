@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"BB","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"bridgetown","name":"Bridgetown","lat":13.11,"lon":-59.62,"cc":"BB","tz":"America/Barbados","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":8.1,"pm10":13.9,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

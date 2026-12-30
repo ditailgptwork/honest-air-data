@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"MC","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"monaco","name":"Monaco","lat":43.74,"lon":7.42,"cc":"MC","tz":"Europe/Monaco","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":8.7,"pm10":14.1,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

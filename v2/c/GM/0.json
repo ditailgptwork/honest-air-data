@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"GM","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"serekunda","name":"Serekunda","lat":13.44,"lon":-16.68,"cc":"GM","tz":"Africa/Banjul","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":52.4,"pm10":125.5,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"GI","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"gibraltar","name":"Gibraltar","lat":36.14,"lon":-5.35,"cc":"GI","tz":"Europe/Gibraltar","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":17.6,"pm10":24.4,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

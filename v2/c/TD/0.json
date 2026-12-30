@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"TD","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"ndjamena","name":"N'Djamena","lat":12.13,"lon":15.06,"cc":"TD","tz":"Africa/Ndjamena","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":89.1,"pm10":259.3,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

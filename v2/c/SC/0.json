@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"SC","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"victoria-26","name":"Victoria","lat":-4.62,"lon":55.46,"cc":"SC","tz":"Indian/Mahe","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":3.6,"pm10":5.4,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

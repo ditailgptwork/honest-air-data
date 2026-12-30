@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"GW","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"bissau","name":"Bissau","lat":11.86,"lon":-15.6,"cc":"GW","tz":"Africa/Bissau","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":73.6,"pm10":149.5,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

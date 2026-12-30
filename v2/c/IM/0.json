@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"IM","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"douglas","name":"Douglas","lat":54.15,"lon":-4.48,"cc":"IM","tz":"Europe/Isle_of_Man","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":5.7,"pm10":9.9,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

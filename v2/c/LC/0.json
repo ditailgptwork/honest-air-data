@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"LC","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"gros-islet","name":"Gros Islet","lat":14.07,"lon":-60.95,"cc":"LC","tz":"America/St_Lucia","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":8.3,"pm10":14.4,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

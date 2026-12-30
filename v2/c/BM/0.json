@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"BM","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"hamilton-03","name":"Hamilton","lat":32.29,"lon":-64.78,"cc":"BM","tz":"Atlantic/Bermuda","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":6.5,"pm10":11.0,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

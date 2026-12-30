@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"LU","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"luxembourg","name":"Luxembourg","lat":49.61,"lon":6.13,"cc":"LU","tz":"Europe/Luxembourg","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":3.4,"pm10":3.9,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

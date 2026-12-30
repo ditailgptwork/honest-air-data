@@ -1,0 +1,18 @@
+live 2026-12-30T08:10:09Z new 2026-12-30T08:38:24Z
+ status fit_f | {"hong-kong": {"now": 1.65, "steady": 0.43, "by": "AirGradient"}, "bangkok": {"now": 1.75, "steady": 2.52, "by": "AirGradient"}, "chiang-mai": {"now": 3.28, "steady": 1.62, "by": "AirGradient"}, "manila": {"now": 0.33, "steady": 2.0, "by": "Clarity"}, "kuala-l -> {"hong-kong": {"now": 1.48, "steady": 0.43, "by": "AirGradient"}, "bangkok": {"now": 1.69, "steady": 2.48, "by": "AirGradient"}, "chiang-mai": {"now": 3.41, "steady": 1.67, "by": "AirGradient"}, "manila": {"now": 0.29, "steady": 1.93, "by": "Clarity"}, "kuala-
+ status ledger | {"from": "site", "cities": 42, "snapshots": 6345, "errors_pm25": 104994} -> {"from": "site", "cities": 42, "snapshots": 6346, "errors_pm25": 105062}
+ status notes | ["airkorea: 666 stations, 643 with 1-hour grades", "airkorea forecast: 19 regions, ['2026-12-30', '2026-12-31', '2027-01-01']", "rainbook: 0 days judged, 0 waiting for ASOS, 0 calls", "radiation: KR 12 posts 0.099 uSv/h (value, uSv/h); SU 14 posts 0.097 uSv/h  -> ["airkorea: AirKorea: HTTPSConnectionPool(host='apis.data.go.kr', port=443): Max retries exceeded with url: /B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty?serviceKe (OpenAQ copy only, no grades this run)", "airkorea forecast: HTTPSConnectionPool(host='
+ status radiation | {"from": "site", "plants_now": ["KR", "SU"], "hours": 543} -> {"from": "site", "plants_now": [], "hours": 543}
+ status station | 74 -> 76
+index same True
+air {'station': 74, 'model': 25, 'fit': 7, None: 2} -> {'model': 23, 'station': 76, 'fit': 7, None: 2}
+wx {'MET Norway': 40, None: 38, 'JMA': 2, 'KMA': 28} -> {'MET Norway': 40, None: 38, 'JMA': 2, 'KMA': 28}
+fields lost [('uv_by', 28), ('air.kr', 28), ('air.kr.pm10', 28), ('kr_fc.[].d', 28), ('kr_fc', 28), ('air.kr.pm25', 28), ('kr_fc.[].pm25', 28), ('kr_fc.[].pm10', 28), ('model.uv', 28), ('air.pm10', 3), ('rad.km', 2), ('rad.lo', 2)]
+fields new [('air.provider', 3), ('air.monitor', 3), ('air.licence', 3), ('air.fit_ok', 3), ('air.dist_km', 3), ('air.age_h', 3), ('air.station', 3), ('air.pm10', 1), ('cross.[].pm10', 1), ('cross', 1), ('cross.[].station', 1), ('cross.[].at', 1)]
+pm2.5 median ratio x1.04, largest [('dubai', 3.7, 35.4), ('kabul', 17.0, 127.9), ('dar-es-salaam', 2.1, 9.5), ('johannesburg', 14.0, 5.0), ('daejeon', 9.0, 4.0), ('cheonan', 4.0, 9.0)]
+temp median diff 0.0, largest [('tokyo', 6.9, 7.8), ('osaka', 8.6, 8.2), ('yeosu', 6.1, 6.1), ('wonju', 3.8, 3.8)]
+quakes True 1402
+ledger True 3980719
+rainbook True 72801
+radiation True 612
+radbook True 11898

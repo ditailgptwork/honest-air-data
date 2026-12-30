@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"GD","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"saint-george-s","name":"Saint George's","lat":12.05,"lon":-61.75,"cc":"GD","tz":"America/Grenada","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":11.6,"pm10":20.0,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

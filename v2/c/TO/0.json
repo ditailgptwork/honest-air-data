@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"TO","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"nukualofa","name":"Nuku‘alofa","lat":-21.14,"lon":-175.2,"cc":"TO","tz":"Pacific/Tongatapu","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":6.8,"pm10":11.7,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"BQ","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"kralendijk","name":"Kralendijk","lat":12.15,"lon":-68.27,"cc":"BQ","tz":"America/Kralendijk","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":7.8,"pm10":13.3,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

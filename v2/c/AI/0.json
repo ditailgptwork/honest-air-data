@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"AI","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"the-valley","name":"The Valley","lat":18.22,"lon":-63.06,"cc":"AI","tz":"America/Anguilla","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":6.1,"pm10":10.4,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

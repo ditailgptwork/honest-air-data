@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"AW","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"oranjestad","name":"Oranjestad","lat":12.52,"lon":-70.03,"cc":"AW","tz":"America/Aruba","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":5.3,"pm10":8.9,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

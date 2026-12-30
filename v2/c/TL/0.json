@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"TL","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"dili","name":"Dili","lat":-8.56,"lon":125.57,"cc":"TL","tz":"Asia/Dili","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":4.4,"pm10":5.7,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

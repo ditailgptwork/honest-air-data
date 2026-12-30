@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"VU","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"port-vila","name":"Port-Vila","lat":-17.74,"lon":168.31,"cc":"VU","tz":"Pacific/Efate","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":6.9,"pm10":11.5,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

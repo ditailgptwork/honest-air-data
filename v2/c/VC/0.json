@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"VC","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"kingstown","name":"Kingstown","lat":13.16,"lon":-61.23,"cc":"VC","tz":"America/St_Vincent","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":9.0,"pm10":15.6,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}

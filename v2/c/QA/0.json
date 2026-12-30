@@ -1,0 +1,1 @@
+{"v":2,"generated":"2026-12-30T08:46:29Z","cc":"QA","k":0,"attr":["Place names: GeoNames (geonames.org, CC BY 4.0)"],"cities":[{"id":"doha","name":"Doha","lat":25.29,"lon":51.53,"cc":"QA","tz":"Asia/Qatar","limits":["forecast","weather","quakes"],"air":{"src":"model","pm25":24.2,"pm10":73.2,"at":"2026-12-30T08:00:00Z"},"model":null,"wx":null}]}
