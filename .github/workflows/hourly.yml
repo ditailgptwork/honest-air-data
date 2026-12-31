@@ -20,11 +20,10 @@ on:
       - "places.json"
       - "policy.json"
       - "tests/**"
+      - "requirements.lock"
       - ".github/workflows/hourly.yml"
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: hourly
   cancel-in-progress: false
@@ -56,16 +55,25 @@ jobs:
     if: needs.check.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_try.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      # 2027-01-01: every action is held at one commit and every library at one version with its hash, so nothing
+      # new can run beside the keys by itself. To move them on: tools/lock.md
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+          cache-dependency-path: requirements.lock
+      - run: "pip install --require-hashes --only-binary :all: -r requirements.lock"
       - run: python tests/test_offline.py
       - run: python tests/test_cross.py
       - run: python tests/test_stations.py
@@ -73,7 +81,9 @@ jobs:
       - run: python tests/test_pollen.py
       - run: python tests/test_official.py
       - run: python tests/test_kafun.py
-      - uses: actions/cache/restore@v5
+      - run: python tests/test_jma.py
+      - run: python tests/test_uv.py
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: cache
           key: cams-${{ github.run_id }}
@@ -98,20 +108,20 @@ jobs:
         run: rm -rf site/v2 && if [ -d cache/v2_site ]; then cp -r cache/v2_site site/v2; fi
       # saved every run now: the weather answers, the station list and the fitting history of v2 live here
       - if: steps.build.outcome == 'success'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: cache
           key: cams-${{ github.run_id }}
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
       # 2026-11-16: 2 of 28 runs since the clock started failed only here, on the Pages side (#71, #83); one retry
       - id: deploy_try
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         continue-on-error: true
       - if: steps.deploy_try.outcome == 'failure'
         run: sleep 60
       - id: deploy
         if: steps.deploy_try.outcome == 'failure'
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

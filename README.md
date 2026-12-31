@@ -58,4 +58,4 @@ Licence and country rules (pre-launch review, 2026-11-04):
 
 Schedule: GitHub runs scheduled workflows on a best-effort basis and dropped most hourly runs here (Nov 2026). The workflow asks six times an hour and its check job builds only when the last build is 45+ minutes old (`workflow_dispatch` with `force: true` overrides). A second clock, `tools/trigger-worker.js`, can run on Cloudflare Workers' free cron triggers and ask through `workflow_dispatch`.
 
-Keys live in GitHub Actions secrets and are never written to this repository or to the published files.
+Keys live in GitHub Actions secrets and are never written to this repository or to the published files. The workflows run every action at a fixed commit and install every library at a fixed version with its hash (`requirements.lock`; how to move them on: `tools/lock.md`), so nothing new can run beside the keys by itself. Found something wrong? Please use Security > Report a vulnerability.
