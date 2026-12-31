@@ -308,17 +308,35 @@ def met_pcode(t):
     return "0"
 
 
+def chance_code(v):
+    """An hour's own chance of rain in tens as one character: "0".."9", "A" = 100 %, "-" = the source gives none."""
+    if v is None:
+        return "-"
+    n = int(v) // 10
+    return "A" if n >= 10 else str(max(0, n))
+
+
+def with_chance(out, c):
+    """Adds "c" (chance_code of each hour) unless the source gives no chance at all. Until 2027-01 only the day's
+    largest chance was sent, so the app could not tell whether a 40 % belonged to the hours still ahead."""
+    if c.strip("-"):
+        out["c"] = c
+    return out
+
+
 def met_hours(rows):
-    """0.7.2: {"t0": the first hour (UTC), "p": one character an hour}, while the hours run on without a gap."""
+    """0.7.2: {"t0": the first hour (UTC), "p": one character an hour, "c": its chance}, while the hours run on without
+    a gap."""
     if not rows:
         return None
     t0 = parse_iso(rows[0]["time"])
-    p = []
+    p, c = [], []
     for i, t in enumerate(rows):
         if parse_iso(t["time"]) != t0 + dt.timedelta(hours=i):
             break
         p.append(met_pcode(t))
-    return {"t0": iso(t0), "p": "".join(p)} if p else None
+        c.append(chance_code(((t["data"].get("next_1_hours") or {}).get("details") or {}).get("probability_of_precipitation")))
+    return with_chance({"t0": iso(t0), "p": "".join(p)}, "".join(c)) if p else None
 
 
 def metno_days(ts, tz, n=3):
@@ -450,17 +468,20 @@ def kma_pcode(row):
 
 
 def kma_hours(fc, keys):
-    """0.7.2: the village forecast's next 24 hours as one character an hour from t0 (UTC); stops at a missing hour."""
+    """0.7.2: the village forecast's next 24 hours as one character an hour from t0 (UTC), with each hour's POP in "c";
+    stops at a missing hour."""
     if not keys:
         return None
     t0 = dt.datetime.strptime(keys[0], "%Y%m%d%H%M").replace(tzinfo=dt.timezone.utc) - dt.timedelta(hours=9)
-    p = []
+    p, c = [], []
     for i in range(24):
         k = (t0 + dt.timedelta(hours=9 + i)).strftime("%Y%m%d%H%M")
         if k not in fc:
             break
         p.append(kma_pcode(fc[k]))
-    return {"t0": iso(t0), "p": "".join(p)} if p else None
+        pop = str(fc[k].get("POP") or "").strip()
+        c.append(chance_code(int(float(pop)) if pop.replace(".", "", 1).isdigit() else None))
+    return with_chance({"t0": iso(t0), "p": "".join(p)}, "".join(c)) if p else None
 
 
 def kma_days(fc, kst, num, n=3):

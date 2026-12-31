@@ -312,6 +312,13 @@ assert sources.kma_pcode({"PTY": "3"}) == "2" and sources.kma_pcode({"PTY": "4"}
 fc_k = {"202612011400": {"PTY": "0"}, "202612011500": {"PTY": "1"}, "202612011600": {"PTY": "3"}}
 assert sources.kma_hours(fc_k, sorted(fc_k)) == {"t0": "2026-12-01T05:00:00Z", "p": "012"}  # 14 h KST = 05 h UTC
 assert sources.kma_hours({}, []) is None
+# 2027-01: with each hour's own chance, in tens, where the source gives one
+assert [sources.chance_code(v) for v in (None, 0, 9.9, 30, 95.2, 100)] == ["-", "0", "0", "3", "9", "A"]
+fc_c = {"202612011400": {"PTY": "0", "POP": "30"}, "202612011500": {"PTY": "1", "POP": "100"}, "202612011600": {"PTY": "0"}}
+assert sources.kma_hours(fc_c, sorted(fc_c)) == {"t0": "2026-12-01T05:00:00Z", "p": "010", "c": "3A-"}
+met_c = [_met(0, "cloudy"), _met(1, "lightrain")]
+met_c[0]["data"]["next_1_hours"]["details"]["probability_of_precipitation"] = 43.7
+assert sources.met_hours(met_c)["c"] == "4-"
 
 # forecast scoring (rainbook): the KMA's call for tomorrow 06-21 h, written once from 18 h, set beside ASOS
 from pipeline import rainbook  # noqa: E402
