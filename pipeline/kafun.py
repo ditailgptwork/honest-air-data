@@ -20,6 +20,7 @@ import re
 from pathlib import Path
 
 from .common import clean, get_json, haversine_km, iso, parse_iso
+from .jma import PREF
 
 DATA = Path(__file__).with_name("kafun_jp.json")
 STORE = Path("cache/kafun.json")
@@ -173,7 +174,9 @@ def counts(now, log=print, fetch=get_json, raw=None, page=None, store=None):
 
 
 def prefecture(p, points):
-    """Two digits of the prefecture: the office of the nearest JMA point."""
+    """Two digits of the prefecture: the place's own, else the office of the nearest JMA point."""
+    if p.get("id") in PREF:
+        return PREF[p["id"]]
     if not points:
         return None
     return min((haversine_km(p["lat"], p["lon"], q[3], q[4]), q[0]) for q in points)[1][:2]

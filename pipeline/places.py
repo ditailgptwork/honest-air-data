@@ -137,7 +137,7 @@ def jma_all(places, now, notes, fetch=get_json, text=sources.get_text, pause=0.1
     jp, out, bad = jma.Japan(now, fetch, text, JMA_STORE, pause), {}, []
     for p in places:
         try:
-            out[p["id"]] = jp.at(p["lat"], p["lon"])
+            out[p["id"]] = jp.at(p["lat"], p["lon"], jma.PREF.get(p["id"]))
         except Exception as e:  # noqa: BLE001
             bad.append(f"{p['id']}: {clean(e)[:80]}")
     jp.save()

@@ -90,7 +90,7 @@ assert run("2027-01-01T07:10", NIGHT, W3, side, hour=0.5)[0]["wmo"] == 0 and run
 # a quarter past five: a new issue whose first hours are from six on; the hours before stay as the evening had them
 x, jp = run("2027-01-01T05:15", MORN, M3, store)
 assert x["hours"]["t0"] == "2026-12-31T20:00:00Z" and x["hours"]["p"] == "0" + "0" * 9 + "1" * 9 + "2" * 5, x["hours"]
-assert x["wmo"] == 3 and x["pop6"]["p"] == [10, 60, 80, 50] and x["pop"] == 80, x
+assert x["wmo"] == 3 and x["pop6"]["p"] == [10, 60, 80, 50, 40] and x["pop"] == 80, x
 assert x["h3"]["w"] == "100122344" and x["h3"]["t0"] == "2026-12-31T18:00:00Z" and x["h3"]["t"][:2] == [5, None], x["h3"]
 d = x["days"]
 assert (d[0]["tmin"], d[0]["tmax"], d[0]["pop"], d[0]["wmo"]) == (4.0, 13.0, 80, 63) and (d[1]["tmin"], d[1]["tmax"], d[1]["wmo"]) == (-1.0, 6.0, 73), d
@@ -113,5 +113,8 @@ k = json.loads(store.read_text(encoding="utf-8"))
 assert min(k["temps"]["44132"]) == D[2] and min(k["areas"]["130010"]["w"]) >= D[2] + "T06", k["areas"]
 assert [jma.day_code(c) for c in ("100", "102", "205", "214", "209", "303", "350", "406", "304")] == [0, 1, 71, 3, 45, 73, 95, 73, 63]
 assert jma.thunder("雨　夕方　から　雷を伴う") and not jma.thunder("雨　所により　夜　雷を伴い　激しく　降る") and not jma.thunder("晴れ")
+# a town on a border: its own prefecture's area, not the nearer point across it
+places = {p["id"] for p in json.loads((ROOT / "places.json").read_text(encoding="utf-8")) if p["cc"] == "JP"}
+assert places == set(jma.PREF) and jma.PREF["kashiwa"] == "12" and jma.PREF["tokyo"] == "13" and all(1 <= int(v) <= 47 for v in jma.PREF.values())
 assert dt.timedelta(hours=1) == jma.H
 print("jma ok")

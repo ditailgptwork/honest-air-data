@@ -33,6 +33,9 @@ SKY = {"晴れ": "0", "くもり": "1", "雨": "2", "雨または雪": "3", "雪
 SNOWY = {104, 105, 115, 116, 117, 160, 170, 181, 204, 205, 215, 216, 217, 228, 229, 230, 250, 260, 270, 281, 303, 309, 314, 315, 322,
          326, 327, 340, 361, 371}
 GAUGE_KM = 20.0
+# the prefecture of every Japanese place (two digits, JIS X 0401): a town on a border gets its own prefecture's forecast and
+# not that of a nearer city across it
+PREF = json.loads((Path(__file__).with_name("jp_pref.json")).read_text(encoding="utf-8"))
 H = dt.timedelta(hours=1)
 
 
@@ -196,9 +199,10 @@ class Japan:
                 for n, t in enumerate(a["timeDefines"])}
 
     # ------------------------------------------------------------ one place
-    def at(self, lat, lon):
+    def at(self, lat, lon, pref=None):
         first = lambda c, k: ((self.obs.get(c) or {}).get(k) or [None])[0]  # noqa: E731
-        _, office, area, code = min((haversine_km(lat, lon, q[3], q[4]), q[0], q[1], q[2]) for q in self.kept["points"])
+        own = [q for q in self.kept["points"] if q[0][:2] == pref] or self.kept["points"]
+        _, office, area, code = min((haversine_km(lat, lon, q[3], q[4]), q[0], q[1], q[2]) for q in own)
         f = self.office(office)
         ts = f[0]["timeSeries"]
         mine = lambda k: next((a for a in ts[k]["areas"] if a["area"]["code"] == area), ts[k]["areas"][0])  # noqa: E731
@@ -267,7 +271,7 @@ class Japan:
         if rows:
             out["days"] = rows
         if len(slots) > 1 and all(b[0] - a[0] == 6 * H for a, b in zip(slots, slots[1:])):
-            out["pop6"] = {"t0": iso(slots[0][0]), "p": [int(p) for _, p in slots[:4]]}
+            out["pop6"] = {"t0": iso(slots[0][0]), "p": [int(p) for _, p in slots[:5]]}
         return out
 
 
