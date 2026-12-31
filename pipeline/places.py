@@ -326,6 +326,8 @@ def attribution(recs):
             used.add("khnp")
         if r.get("pollen"):
             used.add("kma_pollen" if r["pollen"].get("by") == "KMA" else "pollen")
+        if r.get("polkr"):
+            used.add("kma_pollen")
         if r.get("uv_by"):
             used.add("kma_uv")
         if r.get("polcal"):
@@ -491,6 +493,16 @@ def main():
         notes.append(f"kafun: the pollen year at {n_cal} of {len(home)} Japanese places")
     except Exception as e:  # noqa: BLE001
         notes.append(f"kafun: {clean(e)[:140]}")
+    try:  # Korea: the pollen year as the KMA's index had it in the last ten years
+        n_kr = 0
+        for p in places:
+            year = kma_pollen.usual(p["id"]) if p["cc"] == "KR" and p["id"] in recs else None
+            if year:
+                recs[p["id"]] = {**recs[p["id"]], "polkr": year}
+                n_kr += 1
+        notes.append(f"pollen year at {n_kr} Korean places")
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"pollen year: {clean(e)[:140]}")
 
     groups = {}
     for p in places:

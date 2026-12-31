@@ -108,6 +108,16 @@ assert kp.today(t, seoul, K(2027, 4, 10, 20), P) == {"by": "KMA", "d0": "2027-04
 assert kp.today(t, {"id": "gwangju", "cc": "KR", "lat": 35.16, "lon": 126.85}, K(2027, 4, 11, 1), P)["l"] == {"oak": [4, 2, None]}
 sh = kp.sheet(t, {"seoul": {"oak": [3, 4, 2]}}, K(2027, 4, 10, 20))
 assert sh["d0"] == "2027-04-10" and sh["kinds"] == ["oak", "pine"] and sh["p"] == {"seoul": {"oak": [3, 4, 2]}} and sh["base"] == t["base"], sh
+for p in (x for x in json.load(open("places.json", encoding="utf-8")) if x["cc"] == "KR"):  # the usual year is there for every Korean place
+    y = kp.usual(p["id"])
+    assert set(y) == {"oak", "pine", "weeds"} and [len(y[k][2]) for k in ("oak", "pine", "weeds")] == [10, 10, 12], (p["id"], y)
+    assert all((a is None) == (b is None) and (a is None or 0 <= a <= b <= 91) and set(w) <= set("0123456789a") for a, b, w in y.values()), (p["id"], y)
+assert kp.usual("tokyo") is None and 14 <= kp.usual("seoul")["oak"][0] <= 20
+D = dt.date
+assert kp.in_season("oak", "seoul", D(2027, 4, 15)) and not kp.in_season("oak", "seoul", D(2027, 4, 1)) and not kp.in_season("oak", "seoul", D(2027, 5, 20)) and not kp.in_season("oak", "jeju", D(2027, 4, 20))
+assert kp.in_season("weeds", "seoul", D(2027, 9, 10)) and not kp.in_season("weeds", "seoul", D(2027, 4, 20)) and not kp.in_season("oak", "nowhere", D(2027, 4, 20))
+low = {"base": "2027042506", "kinds": {k: {a: {f"2027-04-{25 + i}": 0 for i in range(3)} for a in ("1100000000", "1111000000")} for k in ("oak", "pine")}}
+assert kp.today(low, seoul, K(2027, 4, 25, 9), P) == {"by": "KMA", "d0": "2027-04-25", "l": {"oak": [1, 1, 1], "pine": [1, 1, 1]}}, "low is said in the weeks when it is usually high"
 assert kp.table("k", K(2027, 1, 10, 20), log.append, spring, ps) is None and kp.today(None, seoul, now, P) is None
 
 

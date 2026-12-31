@@ -3,7 +3,7 @@
 Oak and pine in spring, weeds from August to October, four grades (0 low, 1 moderate, 2 high, 3 very high), issued at 06
 and 18 h Korean time for the whole country at once. The app counts from 1 (1 low .. 4 very high; 0 = hardly any, which
 the KMA does not issue), so a grade goes out one higher. Out of season nothing is asked for. A kind that stays low on
-every day shown is left out: the card is there when it says something.
+every day shown is left out, except in the weeks when it is usually high at that place.
 """
 import datetime as dt
 import json
@@ -17,6 +17,7 @@ OPS = {"oak": "getOakPollenRiskIdxV3", "pine": "getPinePollenRiskIdxV3", "weeds"
 MONTHS = {"oak": (3, 4, 5, 6), "pine": (3, 4, 5, 6), "weeds": (8, 9, 10)}
 DAYS = ("today", "tomorrow", "dayaftertomorrow", "todaysaftertomorrow")  # as spelt there
 STORE = Path("cache/kma_pollen.json")
+YEAR = Path(__file__).with_name("pollen_kr.json")
 
 
 def issues(now):
@@ -74,6 +75,24 @@ def table(key, now, log=print, fetch=get_json, store=None):
     return kept if kept.get("base") in want else None
 
 
+def usual(place, _all={}):
+    """When each pollen is usually high at a Korean place, from ten years of this index (tools/make_pollen_kr.py):
+    {"oak": [17, 34, "0146510000"]} = the usual first and last high day from April 1 (weeds: August 1) and the high days
+    in ten of each week. Never a forecast."""
+    if not _all:
+        _all.update(json.loads(YEAR.read_text(encoding="utf-8"))["p"])
+    return _all.get(place)
+
+
+def in_season(kind, place, here, lead=10, tail=7):
+    """The time of year when that pollen is usually high at the place, with some days on either side."""
+    u = (usual(place) or {}).get(kind)
+    if not u or u[0] is None:
+        return False
+    d0 = dt.date(here.year, 8 if kind == "weeds" else 4, 1)
+    return d0 + dt.timedelta(days=u[0] - lead) <= here <= d0 + dt.timedelta(days=u[1] + tail)
+
+
 def sheet(tab, rows, now):
     """One small file for the web calendar: {"p": {id: {"oak": [2, 3, 1]}}} for today and the two days after. Here 1 is
     low; a place or a kind that is left out is low on all three days."""
@@ -91,6 +110,7 @@ def today(tab, rec, now, places=(), days=3):
     for kind, areas in tab["kinds"].items():
         vals = next((v for v in (kma_uv.values_of({"areas": areas}, c) for c in codes) if v), None) or {}
         row = [vals.get(d) for d in dates]
-        if any((g or 0) >= 1 for g in row):
+        # low on every day is worth a line only while people look for it: in the weeks when it is usually high
+        if any((g or 0) >= 1 for g in row) or (row[0] is not None and in_season(kind, rec.get("id"), here)):
             out[kind] = [None if g is None else g + 1 for g in row]
     return {"by": "KMA", "d0": dates[0], "l": dict(sorted(out.items(), key=lambda kv: (-max(x or 0 for x in kv[1]), kv[0])))} if out else None
