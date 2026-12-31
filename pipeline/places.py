@@ -17,10 +17,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import bias, cams, kafun, kma_pollen, kma_uv, official as agencies, pollen, sources
+from . import bias, cams, jma, kafun, kma_pollen, kma_uv, official as agencies, pollen, sources
 from .build import (ATTR, LIVE, POLICY, borrow_fits, choose_air, cross_sources, fit_model, is_airkorea, official,
                     ratios_at_reading, suspect, undamped, write)
-from .common import apparent_temp, clean, get_json, haversine_km, iso, parse_iso, r1, utcnow, vmax, vmin, wmo_from_jma
+from .common import clean, get_json, haversine_km, iso, parse_iso, utcnow
 from .stations import Stations
 
 SITE2 = Path("site/v2")
@@ -29,8 +29,6 @@ MET_STORE, KMA_STORE, JMA_STORE, BIAS_STORE = (Path("cache") / f"v2_{n}.json" fo
 MET_KEEP_H = 3.0
 KEEP_WX_H = 3.0
 FAR_KM = 40.0  # where only readings may be shown, a station up to this far is better than an empty screen (its distance is on it)
-# JMA writes two of its areas into the neighbouring office's file
-JMA_FILE = {"014030": "014100", "460040": "460100"}
 ATTR2 = {
     "cpcb": "Central Pollution Control Board (CPCB), India: Real time Air Quality Index, data.gov.in, published under the "
             "Government Open Data License - India. Readings are not yet validated.",
@@ -134,56 +132,17 @@ def kma_all(places, now, store, key, notes, fetch=sources.kma_weather, workers=3
     return out
 
 
-def jma_points(now, fetch=get_json):
-    """Every point JMA gives a temperature forecast for: office, area, AMeDAS station, where it is. Kept a month."""
-    kept = load(JMA_STORE, {})
-    if kept.get("points") and (now - parse_iso(kept["t"])).days < 30:
-        return kept
-    areas = fetch(f"{sources.JMA}/forecast/const/forecast_area.json")
-    table = fetch(f"{sources.JMA}/amedas/const/amedastable.json")
-    at = {k: (v["lat"][0] + v["lat"][1] / 60, v["lon"][0] + v["lon"][1] / 60) for k, v in table.items()}
-    pts = [[office, a["class10"], code, round(at[code][0], 3), round(at[code][1], 3)]
-           for office, rows in areas.items() for a in rows for code in a.get("amedas") or [] if code in at]
-    hum = [[k, round(v[0], 3), round(v[1], 3), table[k].get("elems", "")] for k, v in at.items()]
-    kept = {"t": iso(now), "points": pts, "amedas": hum}
-    JMA_STORE.parent.mkdir(parents=True, exist_ok=True)
-    JMA_STORE.write_text(json.dumps(kept), encoding="utf-8")
-    return kept
-
-
 def jma_all(places, now, notes, fetch=get_json, text=sources.get_text, pause=0.15):
-    """JMA's forecast as issued for the area each place is in, with the nearest AMeDAS station's reading."""
-    tab = jma_points(now, fetch)
-    latest = parse_iso(text(f"{sources.JMA}/amedas/data/latest_time.txt").strip())
-    obs = fetch(f"{sources.JMA}/amedas/data/map/{latest.strftime('%Y%m%d%H%M00')}.json")
-    first = lambda c, k: ((obs.get(c) or {}).get(k) or [None])[0]  # noqa: E731
-    offices, out, bad = {}, {}, []
+    """The JMA's forecast as issued for the area each place is in, with what the nearest gauges measure (jma.py)."""
+    jp, out, bad = jma.Japan(now, fetch, text, JMA_STORE, pause), {}, []
     for p in places:
         try:
-            _, office, area, code = min((haversine_km(p["lat"], p["lon"], q[3], q[4]), q[0], q[1], q[2]) for q in tab["points"])
-            if office not in offices:
-                offices[office] = fetch(f"{sources.JMA}/forecast/data/forecast/{JMA_FILE.get(office, office)}.json")
-                time.sleep(pause)
-            ts = offices[office][0]["timeSeries"]
-            pickd = lambda k: next((a for a in ts[k]["areas"] if a["area"]["code"] == area), ts[k]["areas"][0])  # noqa: E731
-            a0 = pickd(0)
-            pops = [float(x) for x in pickd(1).get("pops", []) if x not in ("", None)][:4]
-            temps = [float(x) for a in ts[2]["areas"] if a["area"]["code"] == code for x in a.get("temps", []) if x not in ("", None)]
-            near = sorted((haversine_km(p["lat"], p["lon"], q[1], q[2]), q[0]) for q in tab["amedas"] if abs(q[1] - p["lat"]) < 0.8 and abs(q[2] - p["lon"]) < 0.9)
-            st = next((c for d, c in near if d <= 40 and first(c, "temp") is not None), None)
-            hs = next((c for d, c in near if d <= 80 and first(c, "humidity") is not None), None)
-            t0, rh = first(st, "temp"), first(hs, "humidity")
-            ws = first(st, "wind")
-            tmax, tmin = vmax(temps + [t0]), vmin(temps + [t0])
-            if t0 is None and not temps:
-                raise LookupError("no temperature")
-            out[p["id"]] = {"src": "JMA", "at": iso(latest), "temp": r1(t0), "feels": apparent_temp(t0, rh, ws), "hum": r1(rh),
-                            "wmo": wmo_from_jma((a0.get("weatherCodes") or [None])[0], (a0.get("weathers") or [""])[0]),
-                            "tmax": r1(tmax), "tmin": r1(tmin), "fmax": apparent_temp(tmax, rh, ws), "fmin": apparent_temp(tmin, rh, ws),
-                            "pop": None if not pops else int(max(pops))}
+            out[p["id"]] = jp.at(p["lat"], p["lon"])
         except Exception as e:  # noqa: BLE001
             bad.append(f"{p['id']}: {clean(e)[:80]}")
-    notes.append(f"jma: {len(out)} of {len(places)} from {len(offices)} offices, failed {len(bad)} {bad[:3]}")
+    jp.save()
+    notes.append(f"jma: {len(out)} of {len(places)} from {len(jp.offices)} offices, by the hour {sum(1 for w in out.values() if w.get('hours'))} "
+                 f"(asked {jp.asked}, failed {len(jp.failed)} {jp.failed[:2]}), failed {len(bad)} {bad[:3]}")
     return out
 
 
@@ -480,7 +439,7 @@ def main():
     try:  # Japan: the pollen year as counted, with this year's last count while the season runs
         home = [p for p in places if p["cc"] == "JP" and p["id"] in recs]
         try:
-            points = jma_points(now)["points"] if home else []
+            points = jma.with_points(now, JMA_STORE)["points"] if home else []
         except Exception as e:  # noqa: BLE001
             points = []
             notes.append(f"jma points: {clean(e)[:90]}")

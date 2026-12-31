@@ -4,7 +4,7 @@
 - MET Norway Locationforecast: weather outside Korea and Japan (CC BY 4.0).
 - KMA short-range forecast: weather in Korea (official forecasts are relayed as issued).
 - AirKorea real-time readings: the latest hour and its 1-hour grades for every Korean station, as published.
-- JMA forecast + AMeDAS: weather in Japan (official forecasts are relayed as issued).
+- The weather of Japan is read in jma.py (official forecasts are relayed as issued).
 - USGS: M4.5+ earthquakes in the last 24 hours.
 """
 import datetime as dt
@@ -15,7 +15,7 @@ import time
 import unicodedata
 
 from .common import (apparent_temp, get_json, get_text, haversine_km, iso, parse_iso, r1, utcnow,
-                     vmax, vmin, wmo_from_jma, wmo_from_kma, wmo_from_met)
+                     vmax, vmin, wmo_from_kma, wmo_from_met)
 
 # ---------------------------------------------------------------- OpenAQ
 OPENAQ = "https://api.openaq.org/v3"
@@ -507,36 +507,6 @@ def kma_call(fc, kst, h0=6, h1=21):
             pass
     return {"d": f"{day[:4]}-{day[4:6]}-{day[6:]}", "fc": 1 if any(kma_pcode(r) != "0" for r in rows) else 0,
             "pop": max(pops) if pops else None}
-
-
-# ---------------------------------------------------------------- JMA (Japan)
-JMA = "https://www.jma.go.jp/bosai"
-
-
-def jma_weather(office, temp_area, amedas):
-    f = get_json(f"{JMA}/forecast/data/forecast/{office}.json")
-    ts = f[0]["timeSeries"]
-    a0 = ts[0]["areas"][0]
-    pops = [float(p) for p in ts[1]["areas"][0].get("pops", []) if p not in ("", None)][:4]
-    temps = []
-    for a in ts[2]["areas"]:
-        if a["area"]["code"] == temp_area:
-            temps = [float(x) for x in a.get("temps", []) if x not in ("", None)]
-    latest = parse_iso(get_text(f"{JMA}/amedas/data/latest_time.txt").strip())
-    block = latest.replace(hour=latest.hour - latest.hour % 3, minute=0, second=0, microsecond=0)
-    pj = get_json(f"{JMA}/amedas/data/point/{amedas}/{block.strftime('%Y%m%d_%H')}.json")
-    last = pj[max(pj)]
-    first = lambda k: (last.get(k) or [None])[0]  # noqa: E731
-    t0, rh, ws = first("temp"), first("humidity"), first("wind")
-    tmax, tmin = vmax(temps + [t0]), vmin(temps + [t0])
-    return {
-        "src": "JMA", "at": iso(latest),
-        "temp": r1(t0), "feels": apparent_temp(t0, rh, ws), "hum": r1(rh),
-        "wmo": wmo_from_jma(a0.get("weatherCodes", [None])[0], (a0.get("weathers") or [""])[0]),
-        "tmax": r1(tmax), "tmin": r1(tmin),
-        "fmax": apparent_temp(tmax, rh, ws), "fmin": apparent_temp(tmin, rh, ws),
-        "pop": None if not pops else int(max(pops)),
-    }
 
 
 # ---------------------------------------------------------------- USGS

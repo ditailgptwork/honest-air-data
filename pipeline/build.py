@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import bias, cams, kma_uv, ledger, radiation, rainbook, sources
+from . import bias, cams, jma, kma_uv, ledger, radiation, rainbook, sources
 from .common import clean, get_json, haversine_km, iso, parse_iso, utcnow
 
 SITE = Path("site/v1")
@@ -315,7 +315,7 @@ def main():
                 wx = sources.kma_weather(c["lat"], c["lon"], kr_key)
                 down["kma"] = 0
             elif c["wx"] == "jma" and down.get("jma", 0) < 2:
-                wx = sources.jma_weather(**c["jma"])
+                wx = jma.weather(c["lat"], c["lon"], now)
                 down["jma"] = 0
         except LookupError:
             pass

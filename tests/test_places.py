@@ -12,6 +12,7 @@ os.chdir(ROOT)
 from pipeline import build, cams, places, sources  # noqa: E402
 from pipeline.common import iso, utcnow  # noqa: E402
 import test_uv  # noqa: E402,F401  the workflows run this file; the UV checks go along with it
+import test_jma  # noqa: E402,F401  and those of the Japanese forecast
 
 H = dt.timedelta(hours=1)
 now = utcnow()
