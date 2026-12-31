@@ -319,6 +319,15 @@ assert sources.kma_hours(fc_c, sorted(fc_c)) == {"t0": "2026-12-01T05:00:00Z", "
 met_c = [_met(0, "cloudy"), _met(1, "lightrain")]
 met_c[0]["data"]["next_1_hours"]["details"]["probability_of_precipitation"] = 43.7
 assert sources.met_hours(met_c)["c"] == "4-"
+# 2027-01: the weather by the hour, sky and whole degrees
+assert [sources.sky_code(v) for v in (None, 0, 1, 2, 3, 45, 51, 63, 66, 73, 80, 85, 95, 99)] == list("-005162234" "2477")
+fc_w = {"202612011400": {"PTY": "0", "SKY": "1", "TMP": "-3", "POP": "0"}, "202612011500": {"PTY": "0", "SKY": "3", "TMP": "0", "POP": "20"},
+        "202612011600": {"PTY": "2", "SKY": "4", "TMP": "1", "POP": "60"}, "202612011700": {"PTY": "0", "SKY": "4"}}
+assert sources.kma_hours(fc_w, sorted(fc_w)) == {"t0": "2026-12-01T05:00:00Z", "p": "0010", "c": "026-", "w": "0531", "t": [-3, 0, 1, None]}
+met_w = [_met(0, "clearsky_night"), _met(1, "partlycloudy_day"), _met(2, "lightsleet"), _met(3, "rainandthunder"), _met(4, "fog")]
+for i, x in enumerate(met_w):
+    x["data"]["instant"] = {"details": {"air_temperature": -1.5 + i}}
+assert sources.met_hours(met_w) == {"t0": "2026-12-01T05:00:00Z", "p": "00110", "w": "05376", "t": [-1, 0, 1, 2, 3]}
 
 # forecast scoring (rainbook): the KMA's call for tomorrow 06-21 h, written once from 18 h, set beside ASOS
 from pipeline import rainbook  # noqa: E402

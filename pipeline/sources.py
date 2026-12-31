@@ -316,27 +316,46 @@ def chance_code(v):
     return "A" if n >= 10 else str(max(0, n))
 
 
-def with_chance(out, c):
-    """Adds "c" (chance_code of each hour) unless the source gives no chance at all. Until 2027-01 only the day's
-    largest chance was sent, so the app could not tell whether a 40 % belonged to the hours still ahead."""
-    if c.strip("-"):
-        out["c"] = c
+def sky_code(wmo):
+    """The weather of an hour as one character: 0 fine, 1 cloudy, 2 rain, 3 rain or snow, 4 snow (as in the JMA's h3),
+    5 partly cloudy, 6 fog, 7 thunder, "-" not given."""
+    if wmo is None:
+        return "-"
+    if wmo in (66, 67):
+        return "3"
+    if wmo in (71, 73, 75, 77, 85, 86):
+        return "4"
+    return {0: "0", 1: "0", 2: "5", 3: "1", 45: "6", 48: "6"}.get(wmo, "7" if wmo >= 95 else "2")
+
+
+def by_hour(t0, p, c, w, t):
+    """wx.hours: "p" the type of each hour, and what the source gives with it. "c" (chance_code): until 2027-01 only the
+    day's largest chance was sent, so the app could not tell whether a 40 % belonged to the hours still ahead. "w"
+    (sky_code) and "t" (whole degrees): the weather by the hour."""
+    out = {"t0": iso(t0), "p": "".join(p)}
+    if "".join(c).strip("-"):
+        out["c"] = "".join(c)
+    if "".join(w).strip("-") and any(x is not None for x in t):
+        out["w"], out["t"] = "".join(w), [None if x is None else int(math.floor(x + 0.5)) for x in t]
     return out
 
 
 def met_hours(rows):
-    """0.7.2: {"t0": the first hour (UTC), "p": one character an hour, "c": its chance}, while the hours run on without
-    a gap."""
+    """0.7.2: {"t0": the first hour (UTC), "p": one character an hour, "c": its chance, "w" and "t": its sky and
+    temperature}, while the hours run on without a gap."""
     if not rows:
         return None
     t0 = parse_iso(rows[0]["time"])
-    p, c = [], []
+    p, c, w, deg = [], [], [], []
     for i, t in enumerate(rows):
         if parse_iso(t["time"]) != t0 + dt.timedelta(hours=i):
             break
+        n1 = t["data"].get("next_1_hours") or {}
         p.append(met_pcode(t))
-        c.append(chance_code(((t["data"].get("next_1_hours") or {}).get("details") or {}).get("probability_of_precipitation")))
-    return with_chance({"t0": iso(t0), "p": "".join(p)}, "".join(c)) if p else None
+        c.append(chance_code((n1.get("details") or {}).get("probability_of_precipitation")))
+        w.append(sky_code(wmo_from_met((n1.get("summary") or {}).get("symbol_code"))))
+        deg.append(((t["data"].get("instant") or {}).get("details") or {}).get("air_temperature"))
+    return by_hour(t0, p, c, w, deg) if p else None
 
 
 def metno_days(ts, tz, n=3):
@@ -468,20 +487,23 @@ def kma_pcode(row):
 
 
 def kma_hours(fc, keys):
-    """0.7.2: the village forecast's next 24 hours as one character an hour from t0 (UTC), with each hour's POP in "c";
-    stops at a missing hour."""
+    """0.7.2: the village forecast's next 24 hours as one character an hour from t0 (UTC), with each hour's POP, sky and
+    TMP; stops at a missing hour."""
     if not keys:
         return None
     t0 = dt.datetime.strptime(keys[0], "%Y%m%d%H%M").replace(tzinfo=dt.timezone.utc) - dt.timedelta(hours=9)
-    p, c = [], []
+    p, c, w, t = [], [], [], []
+    num = lambda v: float(v) if str(v or "").strip().lstrip("-").replace(".", "", 1).isdigit() else None  # noqa: E731
     for i in range(24):
         k = (t0 + dt.timedelta(hours=9 + i)).strftime("%Y%m%d%H%M")
         if k not in fc:
             break
         p.append(kma_pcode(fc[k]))
-        pop = str(fc[k].get("POP") or "").strip()
-        c.append(chance_code(int(float(pop)) if pop.replace(".", "", 1).isdigit() else None))
-    return with_chance({"t0": iso(t0), "p": "".join(p)}, "".join(c)) if p else None
+        c.append(chance_code(num(fc[k].get("POP"))))
+        sky, pty = num(fc[k].get("SKY")), num(fc[k].get("PTY"))
+        w.append("-" if sky is None and not pty else sky_code(wmo_from_kma(sky, pty)))
+        t.append(num(fc[k].get("TMP")))
+    return by_hour(t0, p, c, w, t) if p else None
 
 
 def kma_days(fc, kst, num, n=3):
