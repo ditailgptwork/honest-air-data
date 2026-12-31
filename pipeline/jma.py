@@ -2,6 +2,8 @@
 
     wx.hours  rain or snow, from the area forecast for every three hours (地域時系列予報, 142 areas, issued at 5, 11 and 17 h);
               one character an hour as in the other countries, and "step": 3 because the JMA says it of three hours at a time
+    wx.h3     the same forecast as printed: the weather of each three hours (0 fine, 1 cloudy, 2 rain, 3 rain or snow, 4 snow)
+              and the temperature at the start of each, at the point the JMA gives it for ("pt")
     wx.pop6   its chance of rain for each six hours, as printed
     wx.days   today and the next two days (府県天気予報): weather, largest chance of rain, lowest and highest temperature
     wx.wmo    now: rain or snow when a gauge within reach measures it, else the sky of the forecast
@@ -26,6 +28,7 @@ STORE = Path("cache") / "v2_jma.json"
 FILE = {"014030": "014100", "460040": "460100"}
 JST = dt.timezone(dt.timedelta(hours=9))
 WET = {"雨": "1", "雨または雪": "1", "雪": "2"}
+SKY = {"晴れ": "0", "くもり": "1", "雨": "2", "雨または雪": "3", "雪": "4"}
 # the weather codes of a day: the JMA's own table (TELOPS of https://www.jma.go.jp/bosai/forecast/) files these under snow
 SNOWY = {104, 105, 115, 116, 117, 160, 170, 181, 204, 205, 215, 216, 217, 228, 229, 230, 250, 260, 270, 281, 303, 309, 314, 315, 322,
          326, 327, 340, 361, 371}
@@ -103,26 +106,46 @@ class Japan:
         return self.offices[code]
 
     def blocks(self, area, issued):
-        """The three-hourly weather of an area, {"2027-01-01T15": "雨", ...} by Japan's clock. Asked for again only when the
-        office has issued a newer forecast; the hours before the first of a new issue stay as the last one had them."""
+        """The three-hourly forecast of an area by Japan's clock: {"w": {"2027-01-01T15": "雨", ...}, "t": {the same: 14}, "pt": names}.
+        Asked for again only when the office has issued a newer one; the hours before the first of a new issue stay as the
+        last one had them."""
         keep = self.kept.setdefault("areas", {}).setdefault(area, {"rep": "", "w": {}})
-        if keep["rep"] != issued:
+        keep.setdefault("t", {})
+        if keep["rep"] != issued or "pt" not in keep:
             try:
                 j = self.fetch(f"{JMA}/jmatile/data/wdist/VPFD/{area}.json")
                 a = j["areaTimeSeries"]
                 got = {parse_iso(t["dateTime"]).astimezone(JST).strftime("%Y-%m-%dT%H"): w
                        for t, w in zip(a["timeDefines"], a["weather"]) if t.get("duration") == "PT3H" and w}
+                b = j.get("pointTimeSeries") or {}
+                deg = {parse_iso(t["dateTime"]).astimezone(JST).strftime("%Y-%m-%dT%H"): x
+                       for t, x in zip(b.get("timeDefines") or [], b.get("temperature") or []) if isinstance(x, (int, float))}
                 if got:
                     first = min(got)
                     keep["w"] = {**{k: v for k, v in keep["w"].items() if k < first}, **got}
+                    keep["t"] = {**{k: v for k, v in keep["t"].items() if k < first}, **deg}
+                    keep["pt"] = [b.get("pointNameJP") or "", b.get("pointNameEN") or ""]
                     keep["rep"] = j["reportDateTime"]
                 self.asked += 1
                 time.sleep(self.pause)
             except Exception as e:  # noqa: BLE001  the day's forecast stands without it
                 self.failed.append(f"{area}: {clean(e)[:60]}")
         old = (self.now.astimezone(JST) - 4 * H).strftime("%Y-%m-%dT%H")
-        keep["w"] = {k: v for k, v in keep["w"].items() if k > old}
-        return keep["w"]
+        for part in ("w", "t"):
+            keep[part] = {k: v for k, v in keep[part].items() if k > old}
+        return keep
+
+    def three(self, keep):
+        """The next 24 hours three by three, from the three we are in, as printed."""
+        k = self.now.astimezone(JST).replace(minute=0, second=0, microsecond=0)
+        t0 = k.replace(hour=k.hour - k.hour % 3)
+        if t0.strftime("%Y-%m-%dT%H") not in keep["w"]:
+            t0 += 3 * H
+        ks = [(t0 + 3 * i * H).strftime("%Y-%m-%dT%H") for i in range(9)]
+        n = next((i for i, x in enumerate(ks) if keep["w"].get(x) not in SKY), 9)
+        if n < 2:
+            return None
+        return {"t0": iso(t0), "w": "".join(SKY[keep["w"][x]] for x in ks[:n]), "t": [keep["t"].get(x) for x in ks[:n]], "pt": keep.get("pt") or ["", ""]}
 
     def word(self, w, t):
         k = t.astimezone(JST)
@@ -196,7 +219,8 @@ class Japan:
         n0 = days_said.index(today.isoformat()) if today.isoformat() in days_said else 0
         now_code, now_text = (codes[n0] if n0 < len(codes) else None), (texts[n0] if n0 < len(texts) else "")
 
-        w = self.blocks(area, f[0].get("reportDatetime") or iso(self.now))
+        keep = self.blocks(area, f[0].get("reportDatetime") or iso(self.now))
+        w = keep["w"]
         word = self.word(w, self.now)
         ten, hour = (first(gauge, "precipitation10m") or 0.0), (first(gauge, "precipitation1h") or 0.0)
         # a gauge tips at half a millimetre, so light rain leaves gaps of ten minutes: the last hour counts while rain is forecast
@@ -237,6 +261,9 @@ class Japan:
         h = self.hours(w)
         if h:
             out["hours"] = h
+        h3 = self.three(keep)
+        if h3:
+            out["h3"] = h3
         if rows:
             out["days"] = rows
         if len(slots) > 1 and all(b[0] - a[0] == 6 * H for a, b in zip(slots, slots[1:])):

@@ -31,7 +31,9 @@ NIGHT = [
             {"area": P, "tempsMin": ["", "0", "2", "1", "2", "2", "2"], "tempsMax": ["", "10", "9", "10", "11", "11", "9"]}]}]}]
 W3 = {"reportDateTime": "2026-12-31T17:00:00+09:00", "areaTimeSeries": {
     "timeDefines": [{"dateTime": f"{d}T{h:02d}:00:00+09:00", "duration": "PT3H"} for d, hs in ((D[0], (18, 21)), (D[1], range(0, 24, 3))) for h in hs],
-    "weather": ["雨", "雨", "雨", "くもり", "晴れ", "晴れ", "くもり", "晴れ", "晴れ", "晴れ"]}}
+    "weather": ["雨", "雨", "雨", "くもり", "晴れ", "晴れ", "くもり", "晴れ", "晴れ", "晴れ"]},
+    "pointTimeSeries": {"pointNameJP": "東京", "pointNameEN": "Tokyo", "temperature": [7, 6, 5, 5, 5, 9, 14, 10, 6, 4, 2],
+                        "timeDefines": [{"dateTime": f"{d}T{h:02d}:00:00+09:00"} for d, hs in ((D[0], (18, 21)), (D[1], range(0, 24, 3)), (D[2], (0,))) for h in hs]}}
 # the issue of 5 h the next morning, made up: rain from 15 h, the day's highest given twice
 MORN = json.loads(json.dumps(NIGHT))
 MORN[0].update(reportDatetime="2027-01-01T05:00:00+09:00", timeSeries=[
@@ -74,6 +76,7 @@ store = Path(tempfile.mkdtemp()) / "jma.json"
 # twenty past two at night: the forecast is the evening's, the rain has stopped at the gauge
 x, jp = run("2027-01-01T02:20", NIGHT, W3, store)
 assert x["wmo"] == 3 and x["hours"] == {"t0": "2026-12-31T17:00:00Z", "p": "1" + "0" * 21, "step": 3}, x
+assert x["h3"] == {"t0": "2026-12-31T15:00:00Z", "w": "21001000", "t": [5, 5, 5, 9, 14, 10, 6, 4], "pt": ["東京", "Tokyo"]}, x["h3"]
 assert x["pop6"] == {"t0": "2026-12-31T15:00:00Z", "p": [50, 10, 10, 0]} and x["pop"] == 50, x
 assert [(d["d"], d["wmo"], d["pop"], d["tmin"], d["tmax"]) for d in x["days"]] == [(D[1], 1, 50, 4.0, 15.0), (D[2], 0, 10, 0.0, 10.0), (D[3], 1, 20, 2.0, 9.0)], x["days"]
 assert x["feels"] == 2.8 and 11.5 < x["days"][0]["fmax"] < 12.5 and x["days"][1]["fmin"] > -5, (x["feels"], x["days"])
@@ -88,6 +91,7 @@ assert run("2027-01-01T07:10", NIGHT, W3, side, hour=0.5)[0]["wmo"] == 0 and run
 x, jp = run("2027-01-01T05:15", MORN, M3, store)
 assert x["hours"]["t0"] == "2026-12-31T20:00:00Z" and x["hours"]["p"] == "0" + "0" * 9 + "1" * 9 + "2" * 5, x["hours"]
 assert x["wmo"] == 3 and x["pop6"]["p"] == [10, 60, 80, 50] and x["pop"] == 80, x
+assert x["h3"]["w"] == "100122344" and x["h3"]["t0"] == "2026-12-31T18:00:00Z" and x["h3"]["t"][:2] == [5, None], x["h3"]
 d = x["days"]
 assert (d[0]["tmin"], d[0]["tmax"], d[0]["pop"], d[0]["wmo"]) == (4.0, 13.0, 80, 63) and (d[1]["tmin"], d[1]["tmax"], d[1]["wmo"]) == (-1.0, 6.0, 73), d
 assert run("2027-01-01T19:00", MORN, M3, store, ten=1.0)[0]["wmo"] == 95
