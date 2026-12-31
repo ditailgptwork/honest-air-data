@@ -195,7 +195,7 @@
   "weather": false,
   "quakes": false,
   "model_now": true,
-  "note": "Meteorology law not read yet (2026-11-28). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now); air quality is not weather under this law."
+  "note": "Loi 24-04 of 2024 on disaster prevention: no rule on forecasts by others; décret exécutif 98-258 of 1998, which governs the national weather office, not read yet (checked 2027-01-01). This hour's air only (model_now)."
  },
  "TN": {
   "forecast": false,
@@ -360,7 +360,7 @@
   "weather": false,
   "quakes": false,
   "model_now": true,
-  "note": "No act on forecasts found (checked 2026-12-29). This hour's air only (model_now)."
+  "note": "SENAMHI has authority over all meteorological activity (statute of 2014, art. 3) and gives its conformity to weather information used in the country (art. 12); Decreto Supremo 8465 of 1968 has no rule on forecasts by others; read 2027-01-01, what the conformity covers is open. This hour's air only (model_now)."
  },
  "BQ": {
   "forecast": false,
@@ -630,7 +630,7 @@
   "weather": false,
   "quakes": false,
   "model_now": true,
-  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+  "note": "Ley del SINAGER (Decreto 151-2009) and its regulation (Acuerdo 032-2010): rules on alerts, nothing on weather forecasts; read in part 2027-01-01, no act on the weather service found yet. This hour's air only (model_now)."
  },
  "HR": {
   "note": "Full service (checked 2026-12-29): Zakon o meteoroloskoj i hidroloskoj djelatnosti NN 66/19, 114/22: no permit for forecasts; warnings only in their original form with the source (art. 18(4)); the app relays MET Norway forecasts and issues no warnings"
@@ -792,11 +792,7 @@
   "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
  },
  "LV": {
-  "forecast": false,
-  "weather": false,
-  "quakes": false,
-  "model_now": true,
-  "note": "No permit found in five acts (checked 2026-12-29), the act that governs LVGMC today not read yet. This hour's air only (model_now)."
+  "note": "Full service (checked 2027-01-01): Cabinet Order 448 of 2009 gives LVGMC its tasks (points 6.6, 6.7 and 6.13: information, forecasts, telling the public of dangerous phenomena), no exclusive right, no permit and no penalty for others; Cabinet Regulation 388 of 2005 names the state service for state-threat situations only; the app relays MET Norway forecasts and issues no warnings"
  },
  "LY": {
   "forecast": false,
@@ -954,7 +950,7 @@
   "weather": false,
   "quakes": false,
   "model_now": true,
-  "note": "Decreto Ejecutivo 2 of 2022: no permit for others; Ley 209 of 2021 itself is a scan and not read yet (checked 2026-12-29). This hour's air only (model_now)."
+  "note": "Decreto Ejecutivo 2 of 2022: no permit for others; Ley 209 of 2021 is a scan without text and not read yet (checked 2027-01-01). This hour's air only (model_now)."
  },
  "PF": {
   "forecast": false,
@@ -1198,7 +1194,7 @@
   "weather": false,
   "quakes": false,
   "model_now": true,
-  "note": "Weather law not read yet (2026-12-29, added with the wider place list v2). This hour's air only: a station, else the raw CAMS value labelled as a model estimate (model_now)."
+  "note": "Ley de Meteorología e Hidrología Nacional (2006): INAMEH is the official spokesperson for forecasts (art. 14), everybody working in meteorology belongs to the national system (art. 7), and supplying weather data without express authorisation is punished when it causes grave harm (art. 37); read 2027-01-01, whether a foreign relay is covered is open. This hour's air only (model_now)."
  },
  "VG": {
   "forecast": false,
