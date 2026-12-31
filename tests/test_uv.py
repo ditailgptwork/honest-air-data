@@ -106,6 +106,8 @@ t = kp.table("k", K(2027, 4, 10, 20), log.append, spring, ps)
 assert t["base"] == "2027041006" and set(called) == {"getOakPollenRiskIdxV3", "getPinePollenRiskIdxV3"}, (t["base"], called)
 assert kp.today(t, seoul, K(2027, 4, 10, 20), P) == {"by": "KMA", "d0": "2027-04-10", "l": {"oak": [3, 4, 2]}}, "pine stays low and is left out"
 assert kp.today(t, {"id": "gwangju", "cc": "KR", "lat": 35.16, "lon": 126.85}, K(2027, 4, 11, 1), P)["l"] == {"oak": [4, 2, None]}
+sh = kp.sheet(t, {"seoul": {"oak": [3, 4, 2]}}, K(2027, 4, 10, 20))
+assert sh["d0"] == "2027-04-10" and sh["kinds"] == ["oak", "pine"] and sh["p"] == {"seoul": {"oak": [3, 4, 2]}} and sh["base"] == t["base"], sh
 assert kp.table("k", K(2027, 1, 10, 20), log.append, spring, ps) is None and kp.today(None, seoul, now, P) is None
 
 

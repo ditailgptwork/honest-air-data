@@ -74,6 +74,13 @@ def table(key, now, log=print, fetch=get_json, store=None):
     return kept if kept.get("base") in want else None
 
 
+def sheet(tab, rows, now):
+    """One small file for the web calendar: {"p": {id: {"oak": [2, 3, 1]}}} for today and the two days after. Here 1 is
+    low; a place or a kind that is left out is low on all three days."""
+    here = (now + dt.timedelta(hours=9)).date().isoformat()
+    return {"v": 1, "generated": iso(now), "by": "KMA", "base": tab["base"], "d0": here, "kinds": sorted(tab["kinds"]), "p": rows}
+
+
 def today(tab, rec, now, places=(), days=3):
     """What a Korean place shows: {"by": "KMA", "d0": today, "l": {"oak": [2, 3, 1]}}, or None."""
     if not tab:

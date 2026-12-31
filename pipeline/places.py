@@ -462,7 +462,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         air_pollen = None
         notes.append(f"pollen: {clean(e)[:160]}")
-    kr_pollen, home, with_pollen = None, [p for p in places if p["cc"] == "KR"], 0
+    kr_pollen, home, with_pollen, kr_rows = None, [p for p in places if p["cc"] == "KR"], 0, {}
     try:
         kr_pollen = kma_pollen.table(kr_key, now, log=notes.append) if kr_key else None
     except Exception as e:  # noqa: BLE001
@@ -473,6 +473,8 @@ def main():
         if have:
             recs[p["id"]] = {**r, "pollen": have}
             with_pollen += 1
+            if p["cc"] == "KR":
+                kr_rows[p["id"]] = have["l"]
     try:  # Japan: the pollen year as counted, with this year's last count while the season runs
         home = [p for p in places if p["cc"] == "JP" and p["id"] in recs]
         try:
@@ -517,6 +519,8 @@ def main():
             notes.append(sensor_check(pairs))
         except Exception as e:  # noqa: BLE001
             notes.append(f"sensors beside monitors: {clean(e)[:120]}")
+    if kr_pollen:  # the web pollen calendar of Korea reads this one file in season
+        write(SITE2 / "kr_pollen.json", kma_pollen.sheet(kr_pollen, kr_rows, now))
     status = {"v": 2, "generated": iso(now), "places": len(recs), "files": len(groups), "bytes": size, "air": src,
               "weather": sum(1 for r in recs.values() if r.get("wx")), "pollen": with_pollen, "count": count, "seconds": round(time.time() - t_start),
               "by_cc": by_cc, "notes": notes[:40]}
