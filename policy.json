@@ -4,11 +4,7 @@
   "forecast": false,
   "note": "気象業務法 17条 予報業務許可; JMA forecasts are relayed as issued"
  },
- "TW": {
-  "forecast": false,
-  "weather": false,
-  "note": "氣象法: forecasts need a CWA permit"
- },
+ "TW": {"forecast": false, "wx_only": "cwa", "wx_hold": "until the store description that names the CWA is public (Not Fine 0.9.5)", "note": "氣象法 (text of 2026-01-05) art. 17, 18, 24: making forecasts for the public needs a CWA permit, warnings are the CWA's alone; 從事氣象海象預報業務許可辦法 art. 2: a forecasting business is one that analyses observations itself. Weather = the CWA's township forecast passed on as issued with its name (cwa.py); no own forecast of air or UV, no warnings (checked 2027-01-01)"},
  "VN": {
   "forecast": false,
   "weather": false,

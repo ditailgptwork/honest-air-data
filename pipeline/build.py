@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import bias, cams, jma, kma_uv, ledger, radiation, rainbook, sources
+from . import bias, cams, cwa, jma, kma_uv, ledger, radiation, rainbook, sources
 from .common import clean, get_json, haversine_km, iso, parse_iso, utcnow
 
 SITE = Path("site/v1")
@@ -39,6 +39,8 @@ ATTR = {
     "asos": "자료: 기상청 지상(종관, ASOS) 관측 (공공데이터포털 15057210)",
     "khnp": "자료: 한국수력원자력 원자력발전소 실시간 주변 방사선량 (공공데이터포털 15157701)",
     "JMA": "出典：気象庁ホームページ（https://www.jma.go.jp/）を加工して作成",
+    "CWA": "中央氣象署 (Central Weather Administration, Taiwan): 鄉鎮天氣預報, as issued. 此開放資料依政府資料開放授權條款 (Open Government Data "
+           "License) 進行公眾釋出: https://data.gov.tw/license",
     "usgs": "Source: U.S. Geological Survey (earthquake.usgs.gov)",
 }
 POLICY = json.loads(Path("policy.json").read_text(encoding="utf-8")) if Path("policy.json").exists() else {}
@@ -61,6 +63,23 @@ def kept_weather(cc, city_id, src, now, memo, fetch=get_json):
     if (now - parse_iso(wx["at"])).total_seconds() > WX_KEEP_H * 3600:
         return None
     return {k: v for k, v in wx.items() if k != "verify"}  # the score line is worked out again
+
+
+def hold(recs):
+    """policy "wx_hold": a weather source that the public store description does not name yet. Its weather goes out as
+    "wx_next", a key only the app versions that credit it read; for the versions before, the country stays without weather."""
+    out = []
+    for r in recs:
+        if POLICY.get(r["cc"], {}).get("wx_hold"):
+            r = {**r, "wx": None, "wx_next": r.get("wx") or r.get("wx_next"), "limits": sorted({*(r.get("limits") or ()), "weather"})}
+        out.append(r)
+    return out
+
+
+def credits_next(recs):
+    """The lines that belong to "wx_next"."""
+    used = {(r.get("wx_next") or {}).get("src") for r in recs}
+    return {"attr_next": [ATTR[k] for k in ATTR if k in used]} if used - {None} else {}
 
 
 def ratios_at_reading(model, obs, cache, city_id):
@@ -317,6 +336,8 @@ def main():
             elif c["wx"] == "jma" and down.get("jma", 0) < 2:
                 wx = jma.weather(c["lat"], c["lon"], now)
                 down["jma"] = 0
+            elif c["wx"] == "cwa":
+                wx = cwa.one(c, now, log=notes.append)
         except LookupError:
             pass
         except Exception as e:  # noqa: BLE001
@@ -396,7 +417,7 @@ def main():
             uv = (model or {}).get("uv") or []
             if pol.get("uv") is False:
                 wx["uvmax"] = None
-            else:
+            elif wx.get("src") != "CWA":  # the CWA gives an index of its own, passed on as issued
                 wx["uvmax"] = max(uv) if uv else (None if "forecast" in limits else wx.get("uvmax_clear"))
         if wx is not None:
             call = wx.pop("call", None)  # forecast scoring: written down once, from the 18 h run the day before
@@ -439,6 +460,7 @@ def main():
 
     for cc, recs in by_cc.items():
         used, providers = set(), set()
+        recs = hold(recs)
         for r in recs:
             if r["model"]:
                 used.add("cams")
@@ -469,7 +491,7 @@ def main():
         write(SITE / "c" / f"{cc}.json", {"v": 1, "generated": iso(now), "cc": cc,
                                           "attr": [ATTR[k] for k in ATTR if k in used]
                                           + [f"Station data: {p} via OpenAQ" for p in sorted(providers)],
-                                          "cities": recs})
+                                          **credits_next(recs), "cities": recs})
     write(SITE / "index.json", {
         "v": 1, "generated": iso(now), "countries": sorted(by_cc),
         "cities": [{k: c[k] for k in ("id", "name", "cc", "lat", "lon")} for c in cities]})

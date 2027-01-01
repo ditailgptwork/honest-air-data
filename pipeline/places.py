@@ -17,8 +17,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import bias, cams, jma, kafun, kma_pollen, kma_uv, official as agencies, pollen, sources
-from .build import (ATTR, LIVE, POLICY, borrow_fits, choose_air, cross_sources, fit_model, is_airkorea, official,
+from . import bias, cams, cwa, jma, kafun, kma_pollen, kma_uv, official as agencies, pollen, sources
+from .build import (ATTR, LIVE, POLICY, borrow_fits, choose_air, credits_next, cross_sources, fit_model, hold, is_airkorea, official,
                     ratios_at_reading, suspect, undamped, write)
 from .common import clean, get_json, haversine_km, iso, parse_iso, utcnow
 from .stations import Stations
@@ -146,6 +146,14 @@ def jma_all(places, now, notes, fetch=get_json, text=sources.get_text, pause=0.1
     return out
 
 
+def cwa_all(places, now, notes, **k):
+    """The CWA's forecast as issued for the township closest to each place (cwa.py)."""
+    rows = cwa.update(places, now, log=notes.append, **k)
+    out = {p["id"]: cwa.weather(rows[p["id"]], now) for p in places if p["id"] in rows}
+    notes.append(f"cwa: {sum(1 for v in out.values() if v)} of {len(places)}")
+    return {i: v for i, v in out.items() if v}
+
+
 # ---------------------------------------------------------------- one place
 def agreed(src, near):
     """A low reading far from the model is a fault when it stands alone, and the air when two more stations say it."""
@@ -206,7 +214,8 @@ def record(p, now, cache, S, wx, ak, akfc, hist, donors, pending, count):
     if wx is not None:
         wx = {k: v for k, v in wx.items() if k not in ("verify", "call")}
         uv = (model or {}).get("uv") or []
-        wx["uvmax"] = None if pol.get("uv") is False else max(uv) if uv else (None if "forecast" in limits else wx.get("uvmax_clear"))
+        if wx.get("src") != "CWA":  # the CWA gives an index of its own, passed on as issued
+            wx["uvmax"] = None if pol.get("uv") is False else max(uv) if uv else (None if "forecast" in limits else wx.get("uvmax_clear"))
     rec.update(air=air, model=model, wx=wx)
     return rec
 
@@ -365,6 +374,13 @@ def main():
         except Exception as e:  # noqa: BLE001
             notes.append(f"jma: {clean(e)[:160]}")
     print(f"jma {time.time() - t_start:.0f}s")
+    tw = [p for p in allowed if p["cc"] == "TW"]
+    if tw:
+        try:
+            wx.update(cwa_all(tw, now, notes))
+        except Exception as e:  # noqa: BLE001
+            notes.append(f"cwa: {clean(e)[:160]}")
+    print(f"cwa {time.time() - t_start:.0f}s")
     rest = [p for p in allowed if p["id"] not in wx and not (POLICY.get(p["cc"], {}).get("wx_only")) and p["cc"] != "JP"]
     wx.update({k: v for k, v in met_all(rest, now, met, notes).items() if v})
     print(f"met {time.time() - t_start:.0f}s")
@@ -390,9 +406,9 @@ def main():
         r = v1.get(p["id"])
         if r is not None and p["cc"] in agencies.COUNTRIES:  # v1 names no agency of these countries: the air is chosen again
             try:
-                new = record(p, now, cache, S, r.get("wx"), ak, akfc, hist, donors, pending, count)
+                new = record(p, now, cache, S, r.get("wx") or r.get("wx_next"), ak, akfc, hist, donors, pending, count)
                 if agencies.key_of((new.get("air") or {}).get("provider")):
-                    r = {**r, **new, "wx": r.get("wx")}
+                    r = {**r, **new, "wx": r.get("wx")}  # "wx_next" stays as it was
             except Exception as e:  # noqa: BLE001
                 notes.append(f"{p['id']}: {clean(e)[:120]}")
         if r is None:
@@ -470,7 +486,8 @@ def main():
     size = 0
     for (cc, k), rows in groups.items():
         f = SITE2 / "c" / cc / f"{k}.json"
-        write(f, {"v": 2, "generated": iso(now), "cc": cc, "k": k, "attr": attribution(rows), "cities": rows})
+        rows = hold(rows)
+        write(f, {"v": 2, "generated": iso(now), "cc": cc, "k": k, "attr": attribution(rows), **credits_next(rows), "cities": rows})
         size += f.stat().st_size
     for path, obj in ((MET_STORE, met), (KMA_STORE, kma), (BIAS_STORE, bias.prune(hist, now))):
         write(path, obj)

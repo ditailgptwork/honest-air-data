@@ -53,6 +53,15 @@ def get_text(url, params=None, headers=None, timeout=30):
     return r.text
 
 
+def get_tagged(url, tag=None, timeout=90):
+    """(bytes, its tag), or (None, tag) when the file is still the one [tag] names."""
+    r = _session.get(url, headers={"If-None-Match": tag} if tag else None, timeout=timeout)
+    if r.status_code == 304:
+        return None, tag
+    r.raise_for_status()
+    return r.content, r.headers.get("ETag")
+
+
 def get_json(url, params=None, headers=None, timeout=30, tries=3, pause=2.0):
     last = None
     for attempt in range(tries):
